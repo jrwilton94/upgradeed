@@ -183,6 +183,13 @@
       "when": 1794187722550,
       "tag": "0025_ies_report_always_totals",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796345262309,
+      "tag": "0026_apply_pending_remessa",
+      "breakpoints": true
     }
   ]
 }

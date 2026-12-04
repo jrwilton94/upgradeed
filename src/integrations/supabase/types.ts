@@ -14,6 +14,37 @@ export type Database = {
   }
   public: {
     Tables: {
+      academic_documents: {
+        Row: {
+          created_at: string
+          extracted_skills: string[]
+          file_path: string
+          id: string
+          profile_role: Database["public"]["Enums"]["profile_role"]
+          status: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          extracted_skills?: string[]
+          file_path: string
+          id?: string
+          profile_role: Database["public"]["Enums"]["profile_role"]
+          status?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          extracted_skills?: string[]
+          file_path?: string
+          id?: string
+          profile_role?: Database["public"]["Enums"]["profile_role"]
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       activity_logs: {
         Row: {
           action: string
@@ -145,6 +176,7 @@ export type Database = {
           profile_role: Database["public"]["Enums"]["profile_role"]
           result: NonNullable<Json>
           taken_at: string
+          test_type: string
           user_id: string
         }
         ComputedFields: never
@@ -154,6 +186,7 @@ export type Database = {
           profile_role?: Database["public"]["Enums"]["profile_role"]
           result?: NonNullable<Json>
           taken_at?: string
+          test_type?: string
           user_id: string
         }
         Update: {
@@ -162,6 +195,7 @@ export type Database = {
           profile_role?: Database["public"]["Enums"]["profile_role"]
           result?: NonNullable<Json>
           taken_at?: string
+          test_type?: string
           user_id?: string
         }
         Relationships: []
@@ -197,6 +231,7 @@ export type Database = {
           hours: number
           id: string
           issued_at: string
+          kind: string
           legacy: boolean
           module_id: string | null
           profile_role: Database["public"]["Enums"]["profile_role"]
@@ -211,6 +246,7 @@ export type Database = {
           hours?: number
           id?: string
           issued_at?: string
+          kind?: string
           legacy?: boolean
           module_id?: string | null
           profile_role?: Database["public"]["Enums"]["profile_role"]
@@ -224,6 +260,7 @@ export type Database = {
           hours?: number
           id?: string
           issued_at?: string
+          kind?: string
           legacy?: boolean
           module_id?: string | null
           profile_role?: Database["public"]["Enums"]["profile_role"]
@@ -255,29 +292,35 @@ export type Database = {
       }
       companies: {
         Row: {
+          cnpj: string | null
           code: string
           created_at: string
           id: string
           industry: string | null
           name: string
           owner_id: string | null
+          status: string
         }
         ComputedFields: never
         Insert: {
+          cnpj?: string | null
           code: string
           created_at?: string
           id?: string
           industry?: string | null
           name: string
           owner_id?: string | null
+          status?: string
         }
         Update: {
+          cnpj?: string | null
           code?: string
           created_at?: string
           id?: string
           industry?: string | null
           name?: string
           owner_id?: string | null
+          status?: string
         }
         Relationships: []
       }
@@ -555,6 +598,31 @@ export type Database = {
           },
         ]
       }
+      data_migration_log: {
+        Row: {
+          created_at: string
+          id: string
+          metric: string
+          migration: string
+          value: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          metric: string
+          migration: string
+          value: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          metric?: string
+          migration?: string
+          value?: number
+        }
+        Relationships: []
+      }
       employability_preferences: {
         Row: {
           area: string | null
@@ -662,31 +730,73 @@ export type Database = {
         }
         Relationships: []
       }
+      ies_teachers: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          institution_id: string
+          professor_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          id?: string
+          institution_id: string
+          professor_id: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          institution_id?: string
+          professor_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ies_teachers_institution_id_fkey"
+            columns: ["institution_id"]
+            isOneToOne: false
+            referencedRelation: "institutions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       institutions: {
         Row: {
           city: string | null
+          cnpj: string | null
           created_at: string
           id: string
           name: string
           owner_id: string | null
           state: string | null
+          status: string
         }
         ComputedFields: never
         Insert: {
           city?: string | null
+          cnpj?: string | null
           created_at?: string
           id?: string
           name: string
           owner_id?: string | null
           state?: string | null
+          status?: string
         }
         Update: {
           city?: string | null
+          cnpj?: string | null
           created_at?: string
           id?: string
           name?: string
           owner_id?: string | null
           state?: string | null
+          status?: string
         }
         Relationships: []
       }
@@ -775,18 +885,22 @@ export type Database = {
           course_name: string | null
           education_level: string | null
           employer_name: string | null
+          grace_until: string | null
           institution_id: string | null
           institution_name: string | null
           level: number
           matching_enabled: boolean
+          migrated_notice_for: string | null
           profile_role: Database["public"]["Enums"]["profile_role"]
           registration_number: string | null
           school_year: string | null
+          scope_id: string | null
           seeks_job: boolean
           semester: string | null
           target_area: string | null
           target_position: string | null
           user_id: string
+          warned_for: string | null
           works: boolean
           xp: number
         }
@@ -796,18 +910,22 @@ export type Database = {
           course_name?: string | null
           education_level?: string | null
           employer_name?: string | null
+          grace_until?: string | null
           institution_id?: string | null
           institution_name?: string | null
           level?: number
           matching_enabled?: boolean
+          migrated_notice_for?: string | null
           profile_role: Database["public"]["Enums"]["profile_role"]
           registration_number?: string | null
           school_year?: string | null
+          scope_id?: string | null
           seeks_job?: boolean
           semester?: string | null
           target_area?: string | null
           target_position?: string | null
           user_id: string
+          warned_for?: string | null
           works?: boolean
           xp?: number
         }
@@ -816,18 +934,22 @@ export type Database = {
           course_name?: string | null
           education_level?: string | null
           employer_name?: string | null
+          grace_until?: string | null
           institution_id?: string | null
           institution_name?: string | null
           level?: number
           matching_enabled?: boolean
+          migrated_notice_for?: string | null
           profile_role?: Database["public"]["Enums"]["profile_role"]
           registration_number?: string | null
           school_year?: string | null
+          scope_id?: string | null
           seeks_job?: boolean
           semester?: string | null
           target_area?: string | null
           target_position?: string | null
           user_id?: string
+          warned_for?: string | null
           works?: boolean
           xp?: number
         }
@@ -837,6 +959,13 @@ export type Database = {
             columns: ["institution_id"]
             isOneToOne: false
             referencedRelation: "institutions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "learner_profiles_scope_id_fkey"
+            columns: ["scope_id"]
+            isOneToOne: false
+            referencedRelation: "organization_scopes"
             referencedColumns: ["id"]
           },
         ]
@@ -1283,6 +1412,50 @@ export type Database = {
         }
         Relationships: []
       }
+      platform_settings: {
+        Row: {
+          id: boolean
+          student_grace_days: number
+          student_warning_days: number
+          test_profile_switch_enabled: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          student_grace_days?: number
+          student_warning_days?: number
+          test_profile_switch_enabled?: boolean
+          updated_at?: string
+        }
+        Update: {
+          id?: boolean
+          student_grace_days?: number
+          student_warning_days?: number
+          test_profile_switch_enabled?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      profile_tests: {
+        Row: {
+          questions: NonNullable<Json>
+          test_type: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          questions: NonNullable<Json>
+          test_type: string
+          title: string
+        }
+        Update: {
+          questions?: NonNullable<Json>
+          test_type?: string
+          title?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
@@ -1378,13 +1551,140 @@ export type Database = {
         }
         Relationships: []
       }
+      student_import_batches: {
+        Row: {
+          accepted: number
+          created_at: string
+          created_by: string
+          filename: string | null
+          id: string
+          institution_id: string
+          rejected: number
+        }
+        ComputedFields: never
+        Insert: {
+          accepted?: number
+          created_at?: string
+          created_by: string
+          filename?: string | null
+          id?: string
+          institution_id: string
+          rejected?: number
+        }
+        Update: {
+          accepted?: number
+          created_at?: string
+          created_by?: string
+          filename?: string | null
+          id?: string
+          institution_id?: string
+          rejected?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_import_batches_institution_id_fkey"
+            columns: ["institution_id"]
+            isOneToOne: false
+            referencedRelation: "institutions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      student_invites: {
+        Row: {
+          batch_id: string
+          claimed_at: string | null
+          claimed_by: string | null
+          classroom: string | null
+          course_name: string | null
+          created_at: string
+          created_by: string
+          education_level: string
+          email: string
+          full_name: string
+          id: string
+          institution_id: string
+          registration_number: string | null
+          school_year: string | null
+          scope_id: string | null
+          semester: string | null
+          status: string
+          valid_until: string
+        }
+        ComputedFields: never
+        Insert: {
+          batch_id: string
+          claimed_at?: string | null
+          claimed_by?: string | null
+          classroom?: string | null
+          course_name?: string | null
+          created_at?: string
+          created_by: string
+          education_level: string
+          email: string
+          full_name: string
+          id?: string
+          institution_id: string
+          registration_number?: string | null
+          school_year?: string | null
+          scope_id?: string | null
+          semester?: string | null
+          status?: string
+          valid_until: string
+        }
+        Update: {
+          batch_id?: string
+          claimed_at?: string | null
+          claimed_by?: string | null
+          classroom?: string | null
+          course_name?: string | null
+          created_at?: string
+          created_by?: string
+          education_level?: string
+          email?: string
+          full_name?: string
+          id?: string
+          institution_id?: string
+          registration_number?: string | null
+          school_year?: string | null
+          scope_id?: string | null
+          semester?: string | null
+          status?: string
+          valid_until?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "student_invites_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "student_import_batches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "student_invites_institution_id_fkey"
+            columns: ["institution_id"]
+            isOneToOne: false
+            referencedRelation: "institutions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "student_invites_scope_id_fkey"
+            columns: ["scope_id"]
+            isOneToOne: false
+            referencedRelation: "organization_scopes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       student_verifications: {
         Row: {
-          file_path: string
+          file_path: string | null
           id: string
           institution_id: string | null
+          invite_id: string | null
           rejection_reason: string | null
           scope_id: string | null
+          source: string
           status: string
           submitted_at: string
           user_id: string
@@ -1394,11 +1694,13 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
-          file_path: string
+          file_path?: string | null
           id?: string
           institution_id?: string | null
+          invite_id?: string | null
           rejection_reason?: string | null
           scope_id?: string | null
+          source?: string
           status?: string
           submitted_at?: string
           user_id: string
@@ -1407,11 +1709,13 @@ export type Database = {
           validated_by?: string | null
         }
         Update: {
-          file_path?: string
+          file_path?: string | null
           id?: string
           institution_id?: string | null
+          invite_id?: string | null
           rejection_reason?: string | null
           scope_id?: string | null
+          source?: string
           status?: string
           submitted_at?: string
           user_id?: string
@@ -1445,6 +1749,8 @@ export type Database = {
           cycle: string
           id: string
           institution_id: string | null
+          pending_effective_at: string | null
+          pending_plan_id: string | null
           plan_id: string | null
           seats: number
           started_at: string
@@ -1461,6 +1767,8 @@ export type Database = {
           cycle?: string
           id?: string
           institution_id?: string | null
+          pending_effective_at?: string | null
+          pending_plan_id?: string | null
           plan_id?: string | null
           seats?: number
           started_at?: string
@@ -1476,6 +1784,8 @@ export type Database = {
           cycle?: string
           id?: string
           institution_id?: string | null
+          pending_effective_at?: string | null
+          pending_plan_id?: string | null
           plan_id?: string | null
           seats?: number
           started_at?: string
@@ -1496,6 +1806,13 @@ export type Database = {
             columns: ["institution_id"]
             isOneToOne: false
             referencedRelation: "institutions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "subscriptions_pending_plan_id_fkey"
+            columns: ["pending_plan_id"]
+            isOneToOne: false
+            referencedRelation: "plans"
             referencedColumns: ["id"]
           },
           {
@@ -1550,6 +1867,48 @@ export type Database = {
           },
         ]
       }
+      user_competencies: {
+        Row: {
+          acquired_at: string
+          id: string
+          level: number
+          origin: string
+          profile_role: Database["public"]["Enums"]["profile_role"]
+          skill_id: string
+          user_id: string
+          verified: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          acquired_at?: string
+          id?: string
+          level?: number
+          origin: string
+          profile_role: Database["public"]["Enums"]["profile_role"]
+          skill_id: string
+          user_id: string
+          verified?: boolean
+        }
+        Update: {
+          acquired_at?: string
+          id?: string
+          level?: number
+          origin?: string
+          profile_role?: Database["public"]["Enums"]["profile_role"]
+          skill_id?: string
+          user_id?: string
+          verified?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_competencies_skill_id_fkey"
+            columns: ["skill_id"]
+            isOneToOne: false
+            referencedRelation: "skills"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -1589,6 +1948,15 @@ export type Database = {
       activate_organization: {
         Args: { _id: string; _type: string }
         Returns: undefined
+      }
+      admin_register_professor: { Args: { _email: string }; Returns: string }
+      admin_run_student_lifecycle: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      apply_academic_extraction: {
+        Args: { _doc: string; _skills: string[] }
+        Returns: number
       }
       author_assessment: { Args: { _module: string }; Returns: Json }
       author_metrics: {
@@ -1632,11 +2000,21 @@ export type Database = {
         }
         Returns: boolean
       }
+      can_submit_declaration: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       can_validate_student: {
         Args: { _institution: string; _scope?: string }
         Returns: boolean
       }
+      claim_student_invites: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       close_month: { Args: { _month: string }; Returns: undefined }
+      company_billing: { Args: { _company: string }; Returns: Json }
+      company_report: { Args: { _company: string }; Returns: Json }
       company_update_match: {
         Args: { _link?: string; _match: string; _status: string }
         Returns: undefined
@@ -1651,6 +2029,10 @@ export type Database = {
       course_action: {
         Args: { _action: string; _course: string }
         Returns: undefined
+      }
+      create_matches: {
+        Args: { _job?: string; _user?: string }
+        Returns: number
       }
       current_profile_role: {
         Args: Record<PropertyKey, never>
@@ -1669,12 +2051,68 @@ export type Database = {
       }
       generate_job_matches: { Args: { _job: string }; Returns: number }
       get_assessment: { Args: { _module: string }; Returns: Json }
+      get_profile_test: { Args: { _type: string }; Returns: Json }
+      grant_course_competencies: {
+        Args: {
+          _course: string
+          _role: Database["public"]["Enums"]["profile_role"]
+          _user: string
+        }
+        Returns: number
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
           _user_id: string
         }
         Returns: boolean
+      }
+      ies_aggregate_report: { Args: { _institution: string }; Returns: Json }
+      ies_link_teacher: {
+        Args: { _email: string; _institution: string }
+        Returns: string
+      }
+      ies_list_courses: {
+        Args: { _institution: string }
+        Returns: {
+          course_id: string
+          enrollments: number
+          hours: number
+          modules: number
+          scope_id: string
+          scope_name: string
+          status: string
+          title: string
+        }[]
+      }
+      ies_list_teachers: {
+        Args: { _institution: string }
+        Returns: {
+          email: string
+          full_name: string
+          link_id: string
+          linked_at: string
+          status: string
+        }[]
+      }
+      ies_report_scopes: { Args: { _institution: string }; Returns: string[] }
+      ies_set_course_scope: {
+        Args: { _course: string; _scope: string }
+        Returns: undefined
+      }
+      ies_suppress: {
+        Args: { _k?: number; _partition?: boolean; _rows: Json }
+        Returns: Json
+      }
+      ies_unlink_teacher: { Args: { _link: string }; Returns: undefined }
+      import_student_invites: {
+        Args: {
+          _confirm?: boolean
+          _filename?: string
+          _institution: string
+          _rows: Json
+        }
+        Returns: Json
       }
       institution_indicators: {
         Args: { _institution_id: string }
@@ -1686,6 +2124,14 @@ export type Database = {
         }[]
       }
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_upgrade_staff: { Args: Record<PropertyKey, never>; Returns: boolean }
+      lesson_minutes: {
+        Args: { _from: string; _to: string }
+        Returns: {
+          lesson_id: string
+          minutes: number
+        }[]
+      }
       manage_company: {
         Args: { _action: string; _company: string; _payload: Json }
         Returns: string
@@ -1698,6 +2144,27 @@ export type Database = {
         Args: { _id: string; _reference: string }
         Returns: undefined
       }
+      migrate_learner_role: {
+        Args: {
+          _from: Database["public"]["Enums"]["profile_role"]
+          _to: Database["public"]["Enums"]["profile_role"]
+          _user: string
+        }
+        Returns: undefined
+      }
+      my_competencies: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          acquired_at: string
+          level: number
+          name: string
+          origin: string
+          skill_id: string
+          verified: boolean
+        }[]
+      }
+      normalize_education_level: { Args: { _value: string }; Returns: string }
+      normalize_text: { Args: { _value: string }; Returns: string }
       organization_access: {
         Args: { _id: string; _type: string }
         Returns: Json
@@ -1733,24 +2200,50 @@ export type Database = {
         Args: { _lesson: string; _seconds: number }
         Returns: undefined
       }
+      register_academic_document: { Args: { _path: string }; Returns: string }
+      resolve_institution_scope: {
+        Args: { _course: string; _institution: string }
+        Returns: string
+      }
       respond_match: {
         Args: { _accept: boolean; _match: string }
         Returns: undefined
       }
+      run_student_lifecycle: { Args: Record<PropertyKey, never>; Returns: Json }
       save_course_content: {
         Args: { _course: string; _payload: Json }
         Returns: string
       }
       save_payout_account: { Args: { _payload: Json }; Returns: undefined }
+      search_institutions: {
+        Args: { _query: string }
+        Returns: {
+          city: string
+          id: string
+          name: string
+          state: string
+        }[]
+      }
       set_matching: { Args: { _enabled: boolean }; Returns: undefined }
+      student_deadline: { Args: { _user: string }; Returns: string }
+      student_status: { Args: Record<PropertyKey, never>; Returns: Json }
       submit_assessment: {
-        Args: { _answers: Json; _complementary?: boolean; _module: string }
+        Args: { _answers: Json; _module: string }
+        Returns: Json
+      }
+      submit_profile_test: {
+        Args: { _answers: Json; _type: string }
         Returns: Json
       }
       submit_student_verification: { Args: { _file: string }; Returns: string }
       switch_test_profile: {
         Args: { _role: Database["public"]["Enums"]["profile_role"] }
         Returns: undefined
+      }
+      teacher_dashboard: { Args: { _month?: string }; Returns: Json }
+      test_switch_enabled: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
       }
       validate_student_verification: {
         Args: {
