@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.15"
+    PostgrestVersion: "14.18"
   }
   public: {
     Tables: {
@@ -20,18 +20,19 @@ export type Database = {
           created_at: string
           entity: string | null
           id: string
-          meta: Json
+          meta: NonNullable<Json>
           organization_id: string | null
           organization_type: string | null
           scope_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           created_at?: string
           entity?: string | null
           id?: string
-          meta?: Json
+          meta?: NonNullable<Json>
           organization_id?: string | null
           organization_type?: string | null
           scope_id?: string | null
@@ -42,7 +43,7 @@ export type Database = {
           created_at?: string
           entity?: string | null
           id?: string
-          meta?: Json
+          meta?: NonNullable<Json>
           organization_id?: string | null
           organization_type?: string | null
           scope_id?: string | null
@@ -60,6 +61,7 @@ export type Database = {
           score: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -101,6 +103,7 @@ export type Database = {
           payment_status: string
           production: number
         }
+        ComputedFields: never
         Insert: {
           amount_cents: number
           audience: number
@@ -140,15 +143,16 @@ export type Database = {
           id: string
           profile_label: string | null
           profile_role: Database["public"]["Enums"]["profile_role"]
-          result: Json
+          result: NonNullable<Json>
           taken_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           profile_label?: string | null
           profile_role?: Database["public"]["Enums"]["profile_role"]
-          result?: Json
+          result?: NonNullable<Json>
           taken_at?: string
           user_id: string
         }
@@ -156,7 +160,7 @@ export type Database = {
           id?: string
           profile_label?: string | null
           profile_role?: Database["public"]["Enums"]["profile_role"]
-          result?: Json
+          result?: NonNullable<Json>
           taken_at?: string
           user_id?: string
         }
@@ -169,6 +173,7 @@ export type Database = {
           name: string
           slug: string
         }
+        ComputedFields: never
         Insert: {
           icon?: string
           id?: string
@@ -197,6 +202,7 @@ export type Database = {
           profile_role: Database["public"]["Enums"]["profile_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           assessment_id?: string | null
           code?: string
@@ -256,6 +262,7 @@ export type Database = {
           name: string
           owner_id: string | null
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -287,6 +294,7 @@ export type Database = {
           target_position_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           company_id: string
           current_position_id?: string | null
@@ -352,6 +360,7 @@ export type Database = {
           required_skills: string[]
           scope_id: string | null
         }
+        ComputedFields: never
         Insert: {
           area?: string
           company_id: string
@@ -390,16 +399,17 @@ export type Database = {
       course_modules: {
         Row: {
           course_id: string
-          game: Json
+          game: NonNullable<Json>
           hours: number
           id: string
           legacy: boolean
           position: number
           title: string
         }
+        ComputedFields: never
         Insert: {
           course_id: string
-          game?: Json
+          game?: NonNullable<Json>
           hours?: number
           id?: string
           legacy?: boolean
@@ -408,7 +418,7 @@ export type Database = {
         }
         Update: {
           course_id?: string
-          game?: Json
+          game?: NonNullable<Json>
           hours?: number
           id?: string
           legacy?: boolean
@@ -430,6 +440,7 @@ export type Database = {
           course_id: string
           skill_id: string
         }
+        ComputedFields: never
         Insert: {
           course_id: string
           skill_id: string
@@ -477,6 +488,7 @@ export type Database = {
           students_count: number
           title: string
         }
+        ComputedFields: never
         Insert: {
           category_id?: string | null
           completion_rate?: number
@@ -556,6 +568,7 @@ export type Database = {
           user_id: string
           work_model: string | null
         }
+        ComputedFields: never
         Insert: {
           area?: string | null
           city?: string | null
@@ -592,6 +605,7 @@ export type Database = {
           progress: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string | null
           course_id: string
@@ -629,6 +643,7 @@ export type Database = {
           production_weight: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           audience_weight?: number
           completion_weight?: number
@@ -656,6 +671,7 @@ export type Database = {
           owner_id: string | null
           state: string | null
         }
+        ComputedFields: never
         Insert: {
           city?: string | null
           created_at?: string
@@ -695,6 +711,7 @@ export type Database = {
           status: Database["public"]["Enums"]["job_status"]
           title: string
         }
+        ComputedFields: never
         Insert: {
           area?: string
           city?: string | null
@@ -773,6 +790,7 @@ export type Database = {
           works: boolean
           xp: number
         }
+        ComputedFields: never
         Insert: {
           classroom?: string | null
           course_name?: string | null
@@ -833,6 +851,7 @@ export type Database = {
           user_id: string
           viewed_on: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -871,6 +890,7 @@ export type Database = {
           title: string
           video_path: string | null
         }
+        ComputedFields: never
         Insert: {
           course_id: string
           duration_min?: number
@@ -921,6 +941,7 @@ export type Database = {
           status: Database["public"]["Enums"]["match_status"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           created_at?: string
@@ -964,19 +985,20 @@ export type Database = {
           id: string
           minimum_score: number
           module_id: string
-          questions: Json
+          questions: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           id?: string
           minimum_score?: number
           module_id: string
-          questions: Json
+          questions: NonNullable<Json>
         }
         Update: {
           id?: string
           minimum_score?: number
           module_id?: string
-          questions?: Json
+          questions?: NonNullable<Json>
         }
         Relationships: [
           {
@@ -995,15 +1017,16 @@ export type Database = {
           month: string
           teacher_fund_cents: number
           total_revenue_cents: number
-          weights: Json
+          weights: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           closed_at?: string
           ies_fund_cents: number
           month: string
           teacher_fund_cents: number
           total_revenue_cents: number
-          weights: Json
+          weights: NonNullable<Json>
         }
         Update: {
           closed_at?: string
@@ -1011,7 +1034,7 @@ export type Database = {
           month?: string
           teacher_fund_cents?: number
           total_revenue_cents?: number
-          weights?: Json
+          weights?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -1025,6 +1048,7 @@ export type Database = {
           title: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           created_at?: string
@@ -1061,6 +1085,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -1102,6 +1127,7 @@ export type Database = {
           organization_id: string
           organization_type: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1134,6 +1160,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           amount_cents?: number
           created_at?: string
@@ -1181,6 +1208,7 @@ export type Database = {
           pix_key: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           account: string
           bank_code: string
@@ -1220,6 +1248,7 @@ export type Database = {
           unit: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           audience: Database["public"]["Enums"]["profile_role"]
@@ -1274,6 +1303,7 @@ export type Database = {
           updated_at: string
           xp: number
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           company_id?: string | null
@@ -1335,6 +1365,7 @@ export type Database = {
           name: string
           slug: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           name: string
@@ -1361,6 +1392,7 @@ export type Database = {
           validated_at: string | null
           validated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           file_path: string
           id?: string
@@ -1420,6 +1452,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_cents?: number
           company_id?: string | null
@@ -1483,6 +1516,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           company_id?: string | null
           created_at?: string
@@ -1523,6 +1557,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1618,7 +1653,7 @@ export type Database = {
         Returns: undefined
       }
       current_profile_role: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["profile_role"]
       }
       employee_competencies: {
@@ -1628,7 +1663,10 @@ export type Database = {
           skill: string
         }[]
       }
-      expire_student_verifications: { Args: never; Returns: number }
+      expire_student_verifications: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       generate_job_matches: { Args: { _job: string }; Returns: number }
       get_assessment: { Args: { _module: string }; Returns: Json }
       has_role: {
@@ -1647,7 +1685,7 @@ export type Database = {
           students: number
         }[]
       }
-      is_admin: { Args: never; Returns: boolean }
+      is_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       manage_company: {
         Args: { _action: string; _company: string; _payload: Json }
         Returns: string
@@ -1665,7 +1703,7 @@ export type Database = {
         Returns: Json
       }
       organization_access_options: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           name: string
           organization_id: string
