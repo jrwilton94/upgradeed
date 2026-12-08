@@ -12,6 +12,12 @@ import { useProfile } from "@/hooks/use-profile";
 import { useIsAdmin } from "@/hooks/use-plans";
 import { AdminGate } from "@/components/admin-gate";
 import { supabase } from "@/integrations/supabase/client";
+import {
+  lerExtratos,
+  lerParametrosFundo,
+  rpcValue,
+  salvarParametrosFundo,
+} from "@/integrations/supabase/catalog-rpc";
 export const Route = createFileRoute("/_authenticated/gestao/fundos")({
   head: () => ({
     meta: [
@@ -28,16 +34,11 @@ export const Route = createFileRoute("/_authenticated/gestao/fundos")({
   }),
   component: FundsPage,
 });
-const presets = {
-  mvp: [0.5, 0.4, 0.1],
-  tracao: [0.55, 0.25, 0.2],
-  escala: [0.6, 0.2, 0.2],
-} as const;
 function FundsPage() {
   const { data: profile } = useProfile();
   const { data: admin } = useIsAdmin();
   const qc = useQueryClient();
-  const [preset, setPreset] = useState<keyof typeof presets>("tracao");
+  const [nota, setNota] = useState("");
   const [month, setMonth] = useState("");
   const [reference, setReference] = useState("");
   const allowed = admin && ["estudante", "geral"].includes(profile?.role ?? "");
@@ -45,30 +46,35 @@ function FundsPage() {
     queryKey: ["fund-admin"],
     enabled: Boolean(allowed),
     queryFn: async () => {
-      const [settings, funds, scores] = await Promise.all([
-        supabase.from("fund_settings").select("*").single(),
+      const [params, funds, scores] = await Promise.all([
+        lerParametrosFundo(),
         supabase.from("monthly_funds").select("*").order("month", { ascending: false }),
-        supabase.from("author_scores").select("*").order("month", { ascending: false }),
+        lerExtratos(),
       ]);
-      if (settings.error || funds.error || scores.error)
-        throw settings.error || funds.error || scores.error;
-      return { settings: settings.data, funds: funds.data ?? [], scores: scores.data ?? [] };
+      if (funds.error) throw funds.error;
+      return { params, funds: funds.data ?? [], scores };
     },
   });
-  async function save() {
-    const weights = presets[preset];
-    const { error } = await supabase
-      .from("fund_settings")
-      .update({
-        preset,
-        audience_weight: weights[0],
-        production_weight: weights[1],
-        completion_weight: weights[2],
-      })
-      .eq("id", true);
-    if (error) return toast.error(error.message);
-    await qc.invalidateQueries();
-    toast.success("Pesos atualizados.");
+  async function save(
+    campo: "pct_desempenho" | "pct_igual" | "pct_bonus" | "pct_fundo_ies",
+    v: number,
+  ) {
+    try {
+      await salvarParametrosFundo({ [campo]: v });
+      await qc.invalidateQueries();
+      toast.success("Parâmetro atualizado. Vale a partir do próximo fechamento.");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Não foi possível salvar.");
+    }
+  }
+  async function liberar(id: string) {
+    try {
+      await rpcValue("release_author_payment", { _id: id, _note: nota });
+      await qc.invalidateQueries();
+      toast.success("Repasse liberado.");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Não foi possível liberar.");
+    }
   }
   async function close() {
     const { error } = await supabase.rpc("close_month", { _month: `${month}-01` });
@@ -96,31 +102,41 @@ function FundsPage() {
               icon={Wallet}
               eyebrow="Upgrade / Financeiro"
               title="Fundos e apuração mensal."
-              subtitle="Professores 25% · Instituições 10%"
+              subtitle="Desempenho 17% · Parcela igual 4% · Bônus 4% · Instituições 10%"
             />
-            <WorkspaceSection title="Pesos do score">
+            <WorkspaceSection title="Parâmetros dos fundos">
               <p className="mb-4 text-sm text-muted-foreground">
-                Configuração atual: {data?.settings.preset} ·{" "}
-                {Number(data?.settings.audience_weight ?? 0) * 100}% /{" "}
-                {Number(data?.settings.production_weight ?? 0) * 100}% /{" "}
-                {Number(data?.settings.completion_weight ?? 0) * 100}%
+                Congelados no fechamento de cada mês. A soma das três linhas não passa de 25% da
+                receita (10% no fundo das instituições).
               </p>
-              <div className="flex flex-wrap gap-3">
-                <select
-                  aria-label="Fase do score"
-                  className="h-10 rounded-md border border-input bg-background px-3"
-                  value={preset}
-                  onChange={(e) => setPreset(e.target.value as keyof typeof presets)}
-                >
-                  <option value="mvp">MVP — 50 / 40 / 10</option>
-                  <option value="tracao">Tração — 55 / 25 / 20</option>
-                  <option value="escala">Escala — 60 / 20 / 20</option>
-                </select>
-                <Button onClick={save}>
-                  <Save className="size-4" />
-                  Salvar pesos
-                </Button>
-              </div>
+              {data?.params && (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {(
+                    [
+                      ["pct_desempenho", "Desempenho (minutos)"],
+                      ["pct_igual", "Parcela igual"],
+                      ["pct_bonus", "Bônus por produção"],
+                      ["pct_fundo_ies", "Fundo das instituições"],
+                    ] as const
+                  ).map(([campo, rotulo]) => (
+                    <div key={campo}>
+                      <Label htmlFor={campo}>{rotulo} (%)</Label>
+                      <Input
+                        id={campo}
+                        type="number"
+                        step="0.1"
+                        min={0}
+                        max={25}
+                        defaultValue={Number(data.params[campo]) * 100}
+                        onBlur={(e) => {
+                          const v = Number(e.target.value) / 100;
+                          if (v !== Number(data.params[campo])) void save(campo, v);
+                        }}
+                      />
+                    </div>
+                  ))}
+                </div>
+              )}
             </WorkspaceSection>
             <WorkspaceSection title="Fechamento">
               <Label htmlFor="fund-month">Mês encerrado</Label>
@@ -166,7 +182,31 @@ function FundsPage() {
                     })}{" "}
                     · {s.payment_status}
                   </p>
-                  {s.payment_status !== "pago" && (
+                  {s.alerts && s.alerts.length > 0 && (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Alertas: {s.alerts.join(", ")}
+                    </p>
+                  )}
+                  {s.verification_status === "em_verificacao" && (
+                    <div className="mt-3 flex flex-wrap items-center gap-3">
+                      <Input
+                        aria-label="Decisão da verificação"
+                        className="max-w-sm"
+                        placeholder="Decisão da verificação manual"
+                        value={nota}
+                        onChange={(e) => setNota(e.target.value)}
+                        maxLength={300}
+                      />
+                      <Button
+                        variant="outline"
+                        disabled={nota.length < 3}
+                        onClick={() => liberar(s.id)}
+                      >
+                        Liberar repasse
+                      </Button>
+                    </div>
+                  )}
+                  {s.payment_status === "pendente" && s.verification_status === "liberado" && (
                     <Button
                       className="mt-3"
                       variant="outline"

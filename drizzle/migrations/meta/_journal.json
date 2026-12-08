@@ -232,6 +232,13 @@
       "when": 1796345268309,
       "tag": "0032_spec_algoritmica_nucleo",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796345269309,
+      "tag": "0033_spec_apuracao_financeira",
+      "breakpoints": true
     }
   ]
 }

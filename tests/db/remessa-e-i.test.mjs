@@ -48,12 +48,12 @@ async function scenarioH(d) {
   return { profA, profB, A, B, students };
 }
 
-test("H: conclusão = média por módulo → por autor; fundo 100% distribuído; exemplo numérico confere", async () => {
+test("H/10: fundo do período = V (minutos) + B (cotas); parcela igual sem elegíveis acumula; soma confere", async () => {
   const h = await boot();
   const s = await scenarioH(h);
   const rows = (
     await h.query(
-      "SELECT fund_type,owner_id,title,eligible_minutes::float em,completion::float comp,audience::float aud,production::float prod,score::float score,estimated_cents::int cents FROM calculate_author_fund($1::date)",
+      "SELECT fund_type,owner_id,title,eligible_minutes::float em,audience::float aud,production::float prod,score::float score,estimated_cents::int cents FROM calculate_author_fund($1::date)",
       [monthStart()],
     )
   ).rows;
@@ -61,34 +61,17 @@ test("H: conclusão = média por módulo → por autor; fundo 100% distribuído;
     b = rows.find((r) => r.owner_id === s.profB.id);
   assert.equal(a.em, 60);
   assert.equal(b.em, 40);
-  assert.ok(Math.abs(a.comp - 0.75) < 1e-9, "taxa A = média(50%,100%)=75% → parcela 0,75");
-  assert.ok(Math.abs(b.comp - 0.25) < 1e-9);
   assert.ok(
-    Math.abs(a.aud - 0.6) < 1e-9 && Math.abs(a.prod - 30 / 45) < 1e-9,
-    "produção só conta vídeos com audiência",
+    Math.abs(a.score - 0.6) < 1e-9 && Math.abs(b.score - 0.4) < 1e-9,
+    "S = minutos ÷ minutos totais",
   );
-  assert.ok(Math.abs(a.score - (0.55 * 0.6 + 0.25 * (30 / 45) + 0.2 * 0.75)) < 1e-9);
-  assert.ok(Math.abs(a.score + b.score - 1) < 1e-9, "normalização mantida");
-  assert.equal(a.cents + b.cents, 25000, "fundo de 25% de R$ 1.000,00 distribuído por inteiro");
-  assert.deepEqual([a.cents, b.cents], [16167, 8833]);
-  console.log(
-    "EXEMPLO H:",
-    JSON.stringify({
-      A: {
-        audiencia: a.aud,
-        producao: a.prod,
-        conclusao: a.comp,
-        score: a.score,
-        centavos: a.cents,
-      },
-      B: {
-        audiencia: b.aud,
-        producao: b.prod,
-        conclusao: b.comp,
-        score: b.score,
-        centavos: b.cents,
-      },
-    }),
+  assert.ok(Math.abs(a.score + b.score - 1) < 1e-9, "a soma dos scores é 1");
+  // R$ 1.000,00: desempenho 17% = 17.000 (10.200 + 6.800); bônus 4% = 4.000 por cotas A=2, B=1 (120 e 60 min aprovados)
+  assert.deepEqual([a.cents, b.cents], [12867, 8133]);
+  assert.equal(
+    a.cents + b.cents,
+    21000,
+    "os 4% da parcela igual (4.000) acumulam: ninguém tem 300 min",
   );
 });
 
@@ -104,13 +87,14 @@ test("H: vídeo sem visualização no mês não entra na produção; sessões < 
     [u.id, C.modules[0].lessons[0], D.modules[0].lessons[0]],
   );
   const rows = (
-    await h.query("SELECT owner_id, production::float p FROM calculate_author_fund($1::date)", [
-      monthStart(),
-    ])
+    await h.query(
+      "SELECT owner_id, eligible_minutes::float em FROM calculate_author_fund($1::date)",
+      [monthStart()],
+    )
   ).rows;
-  assert.equal(rows.length, 1, "curso só com sessão de 19s não tem audiência");
-  assert.equal(rows[0].owner_id, prof.id);
-  assert.equal(rows[0].p, 1, "somente a aula assistida entra");
+  const comAudiencia = rows.filter((r) => Number(r.em) > 0);
+  assert.equal(comAudiencia.length, 1, "curso só com sessão de 19s não tem audiência");
+  assert.equal(comAudiencia[0].owner_id, prof.id);
 });
 
 test("E: painel do professor traz dados reais (vídeos, módulos, minutos, conclusão, score, conta) sem dados de alunos", async () => {
@@ -129,8 +113,8 @@ test("E: painel do professor traz dados reais (vídeos, módulos, minutos, concl
   );
   assert.equal(Number(dash.completion_rate), 75);
   assert.equal(dash.top_videos[0].minutes, 40);
-  assert.ok(Math.abs(Number(dash.score) - 0.6467) < 1e-3);
-  assert.equal(Number(dash.estimated_cents), 16167);
+  assert.ok(Math.abs(Number(dash.score) - 0.6) < 1e-3);
+  assert.equal(Number(dash.estimated_cents), 12867);
   assert.equal(Number(dash.fund_cents), 25000);
   assert.equal(dash.account.paid_cents, 0);
   assert.equal(dash.account.has_payout_account, false);

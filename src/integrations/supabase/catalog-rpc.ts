@@ -78,6 +78,7 @@ type Escalares = {
     out: { ok: boolean; catalog_area: string | null };
   };
   record_watch_segment: { args: { _lesson: string; _from: number; _to: number }; out: number };
+  release_author_payment: { args: { _id: string; _note: string }; out: null };
   module_exam_status: {
     args: { _module: string };
     out: { progress: number; required: number; unlocked: boolean };
@@ -120,4 +121,74 @@ export async function rpcValue<K extends keyof Escalares>(
   const { data, error } = await bruto()(name, args);
   if (error) throw new Error(error.message);
   return data as Escalares[K]["out"];
+}
+
+// ---- fundos (migração 0033): tabelas ainda ausentes de types.ts, lidas por um cliente sem tipo de tabela.
+export type ParametrosFundo = {
+  pct_desempenho: number;
+  pct_igual: number;
+  pct_bonus: number;
+  pct_fundo_ies: number;
+  min_minutos_elegivel: number;
+  janela_publicacao_meses: number;
+  cota_cheia_ate: number;
+  bloco_cota: number;
+  cota_reduzida: number;
+  limite_concentracao: number;
+  fator_crescimento: number;
+  pct_contas_novas: number;
+  dias_conta_nova: number;
+  pct_retencao_max: number;
+  valor_minimo_pagamento_cents: number;
+};
+export type ExtratoCriador = {
+  id: string;
+  month: string;
+  fund_type: string;
+  amount_cents: number;
+  gross_cents: number | null;
+  compensation_cents: number | null;
+  minutes: number | null;
+  alerts: string[] | null;
+  verification_status: "liberado" | "em_verificacao";
+  payment_status: string;
+};
+type SemTipo = {
+  from: (t: string) => {
+    select: (c: string) => {
+      single: () => PromiseLike<{ data: unknown; error: { message: string } | null }>;
+      order: (
+        c: string,
+        o: { ascending: boolean },
+      ) => PromiseLike<{ data: unknown; error: { message: string } | null }>;
+    };
+    update: (v: unknown) => {
+      eq: (c: string, v: unknown) => PromiseLike<{ error: { message: string } | null }>;
+    };
+  };
+};
+export async function lerParametrosFundo(): Promise<ParametrosFundo> {
+  const { data, error } = await (supabase as unknown as SemTipo)
+    .from("fund_params")
+    .select("*")
+    .single();
+  if (error) throw new Error(error.message);
+  return data as ParametrosFundo;
+}
+export async function salvarParametrosFundo(v: Partial<ParametrosFundo>): Promise<void> {
+  const { error } = await (supabase as unknown as SemTipo)
+    .from("fund_params")
+    .update(v)
+    .eq("id", true);
+  if (error) throw new Error(error.message);
+}
+export async function lerExtratos(): Promise<ExtratoCriador[]> {
+  const { data, error } = await (supabase as unknown as SemTipo)
+    .from("author_scores")
+    .select(
+      "id,month,fund_type,amount_cents,gross_cents,compensation_cents,minutes,alerts,verification_status,payment_status",
+    )
+    .order("month", { ascending: false });
+  if (error) throw new Error(error.message);
+  return (data ?? []) as ExtratoCriador[];
 }

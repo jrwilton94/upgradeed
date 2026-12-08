@@ -269,9 +269,10 @@ test("P9-14: o mesmo usuário assistindo o mesmo vídeo cinco vezes no dia conta
       [m],
     )
   ).rows;
-  assert.equal(r.length, 1, "visualização de 19s não entra");
-  assert.equal(r[0].owner_id, prof.id);
-  assert.equal(r[0].em, 15, "5 × 15 min no mesmo dia = 15 min");
+  const comAudiencia = r.filter((x) => x.em > 0);
+  assert.equal(comAudiencia.length, 1, "visualização de 19s não entra");
+  assert.equal(comAudiencia[0].owner_id, prof.id);
+  assert.equal(comAudiencia[0].em, 15, "5 × 15 min no mesmo dia = 15 min");
 });
 
 test("P9-16/17/18: escopo, não-escalonamento e auditoria de subperfis", async () => {
