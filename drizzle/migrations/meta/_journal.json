@@ -225,6 +225,13 @@
       "when": 1796345267309,
       "tag": "0031_authoring_declares_competency",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796345268309,
+      "tag": "0032_spec_algoritmica_nucleo",
+      "breakpoints": true
     }
   ]
 }

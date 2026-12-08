@@ -495,7 +495,7 @@ test("F5: relatório da empresa é agregado e respeita o escopo do subperfil", a
   const all = await rpc(co.owner, "company_report", [co.id]);
   assert.equal(all.employees, 3);
   assert.equal(all.certificates, 6);
-  assert.equal(Number(all.hours), 6);
+  assert.equal(Number(all.hours), 7.8); // 6 certificados de 1,3 h
   assert.equal(all.jobs.open, 1);
   assert.equal(all.scoped, false);
   const gestor = await member(db, co, "empresa", "empresa", ["relatorios"], [d1]);

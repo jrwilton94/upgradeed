@@ -78,6 +78,14 @@ type Escalares = {
     out: { ok: boolean; catalog_area: string | null };
   };
   record_watch_segment: { args: { _lesson: string; _from: number; _to: number }; out: number };
+  module_exam_status: {
+    args: { _module: string };
+    out: { progress: number; required: number; unlocked: boolean };
+  };
+  profile_test_status: {
+    args: { _type: string };
+    out: { last_taken_at: string | null; can_retake: boolean; next_at: string | null };
+  };
   derive_module_competencies: { args: { _module: string }; out: number };
   seed_job_competencies: { args: { _job: string }; out: number };
   create_catalog_matches: { args: { _job: string }; out: number };

@@ -20,6 +20,8 @@ import { useAreasCatalogo } from "@/hooks/use-catalogo";
 type LessonDraft = {
   title: string;
   duration_min: number;
+  /** Duração real, lida do arquivo de vídeo. Vence a digitada. */
+  duration_seconds?: number | null;
   position: number;
   video_path: string;
   transcript: string;
@@ -33,9 +35,34 @@ type ModuleDraft = {
   minimum_score: number;
   lessons: LessonDraft[];
 };
+/**
+ * Lê a duração real do arquivo no navegador (só metadados, não baixa o vídeo).
+ * Devolve segundos inteiros para baixo: o player só envia segundos inteiros, e
+ * arredondar para cima tornaria impossível "concluir" o vídeo.
+ * Falha (endereço que não é arquivo direto, bloqueio de CORS) devolve null.
+ */
+function lerDuracaoDoArquivo(url: string): Promise<number | null> {
+  return new Promise((resolve) => {
+    if (!/^https:\/\//i.test(url)) return resolve(null);
+    const v = document.createElement("video");
+    const fim = (n: number | null) => {
+      clearTimeout(t);
+      v.removeAttribute("src");
+      v.load();
+      resolve(n);
+    };
+    const t = setTimeout(() => fim(null), 15000);
+    v.preload = "metadata";
+    v.onloadedmetadata = () =>
+      fim(Number.isFinite(v.duration) && v.duration > 0 ? Math.floor(v.duration) : null);
+    v.onerror = () => fim(null);
+    v.src = url;
+  });
+}
 const blankLesson = (position: number): LessonDraft => ({
   title: "",
   duration_min: 15,
+  duration_seconds: null,
   position,
   video_path: "",
   transcript: "",
@@ -339,10 +366,28 @@ function ContentPage() {
                             onChange={(e) =>
                               update(i, {
                                 lessons: m.lessons.map((v, k) =>
-                                  k === n ? { ...v, video_path: e.target.value } : v,
+                                  k === n
+                                    ? { ...v, video_path: e.target.value, duration_seconds: null }
+                                    : v,
                                 ),
                               })
                             }
+                            onBlur={async (e) => {
+                              const url = e.target.value;
+                              const seg = await lerDuracaoDoArquivo(url);
+                              if (seg === null) return;
+                              update(i, {
+                                lessons: m.lessons.map((v, k) =>
+                                  k === n && v.video_path === url
+                                    ? {
+                                        ...v,
+                                        duration_seconds: seg,
+                                        duration_min: Math.max(1, Math.ceil(seg / 60)),
+                                      }
+                                    : v,
+                                ),
+                              });
+                            }}
                           />
                           <Input
                             aria-label={`Módulo ${i + 1} aula ${n + 1} duração`}
@@ -353,13 +398,21 @@ function ContentPage() {
                             onChange={(e) =>
                               update(i, {
                                 lessons: m.lessons.map((v, k) =>
-                                  k === n ? { ...v, duration_min: Number(e.target.value) || 0 } : v,
+                                  k === n
+                                    ? {
+                                        ...v,
+                                        duration_min: Number(e.target.value) || 0,
+                                        duration_seconds: null,
+                                      }
+                                    : v,
                                 ),
                               })
                             }
                           />
                           <p className="self-center text-xs text-muted-foreground">
-                            Duração em minutos, conferida contra o arquivo na revisão.
+                            {l.duration_seconds
+                              ? `Lida do arquivo: ${Math.floor(l.duration_seconds / 60)} min ${l.duration_seconds % 60} s.`
+                              : "Não foi possível ler o arquivo; informe os minutos. A curadoria confere contra o vídeo."}
                           </p>
                         </div>
                         <Textarea

@@ -300,7 +300,7 @@ for (const role of ["estudante", "geral", "colaborador"]) {
     ).rows;
     assert.equal(mid.length, 1);
     assert.equal(mid[0].kind, "modulo");
-    assert.equal(Number(mid[0].hours), 1);
+    assert.equal(Number(mid[0].hours), 1.3); // 4 vídeos de 15 min × 1,30
     assert.equal(mid[0].complementary, true);
     assert.ok(mid[0].code);
     const r2 = await rpc(u, "submit_assessment", [c.modules[1].id, JSON.stringify(RIGHT)]);
@@ -315,7 +315,7 @@ for (const role of ["estudante", "geral", "colaborador"]) {
       all.map((x) => x.kind),
       ["curso", "modulo", "modulo"],
     );
-    assert.equal(Number(all[0].hours), 2);
+    assert.equal(Number(all[0].hours), 2.6); // 2 módulos de 1,3 h
     assert.equal(all[0].module_id, null);
     assert.equal(new Set(all.map((x) => x.code)).size, 3, "cada certificado tem código próprio");
     // reaprovação não duplica

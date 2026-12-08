@@ -37,7 +37,7 @@ export function migrationFiles() {
 }
 
 /** seedAfter: { tag: "0016", fn } executa fn com o banco no estado de uma migração antiga (para testar migrações de dados). */
-export async function boot({ upTo, seedAfter } = {}) {
+export async function boot({ upTo, seedAfter, regrasDaSpec = false } = {}) {
   const db = new PGlite();
   await db.exec(STUBS);
   let seeded = !seedAfter;
@@ -52,6 +52,15 @@ export async function boot({ upTo, seedAfter } = {}) {
       await db.exec(readFileSync(file, "utf8"));
     } catch (e) {
       throw new Error(`Falha em ${name}: ${e.message}`);
+    }
+  }
+  // As suítes anteriores à especificação algorítmica não assistem vídeo nem esperam 180 dias entre testes:
+  // elas zeram essas duas travas. Quem quer as regras reais passa regrasDaSpec: true.
+  if (!regrasDaSpec) {
+    try {
+      await db.exec("UPDATE cat_engine_settings SET exam_unlock_pct = 0, test_retake_days = 0");
+    } catch {
+      /* banco parcial (upTo anterior à 0032): nada a zerar */
     }
   }
   return db;

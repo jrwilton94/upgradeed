@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Brain, Sparkles, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { WorkspaceSection, WorkspaceEmpty } from "@/components/dashboard-workspace";
@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { supabase } from "@/integrations/supabase/client";
+import { rpcValue } from "@/integrations/supabase/catalog-rpc";
 
 export type Competency = {
   skill_id: string;
@@ -146,9 +147,7 @@ function ProfileTests({
                     </p>
                   </div>
                 </div>
-                <Button size="sm" variant="outline" onClick={() => open(t.type)}>
-                  {done ? "Refazer" : "Realizar"}
-                </Button>
+                <BotaoTeste type={t.type} done={Boolean(done)} onOpen={() => open(t.type)} />
               </li>
             );
           })}
@@ -260,5 +259,26 @@ function AcademicHistory({ userId, role }: { userId: string; role: string }) {
         </Button>
       </div>
     </WorkspaceSection>
+  );
+}
+
+/** Seção 7: comportamental, raciocínio e vocacional só se refazem após a janela definida no banco. */
+function BotaoTeste({ type, done, onOpen }: { type: string; done: boolean; onOpen: () => void }) {
+  const { data } = useQuery({
+    queryKey: ["profile-test-status", type],
+    queryFn: () => rpcValue("profile_test_status", { _type: type }),
+  });
+  const bloqueado = data ? !data.can_retake : false;
+  return (
+    <div className="text-right">
+      <Button size="sm" variant="outline" onClick={onOpen} disabled={bloqueado}>
+        {done ? "Refazer" : "Realizar"}
+      </Button>
+      {bloqueado && data?.next_at && (
+        <p className="mt-1 text-xs text-muted-foreground">
+          Disponível em {new Date(data.next_at).toLocaleDateString("pt-BR")}
+        </p>
+      )}
+    </div>
   );
 }
