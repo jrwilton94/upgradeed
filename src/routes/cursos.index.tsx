@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
+import { rpcRows } from "@/integrations/supabase/catalog-rpc";
 
 export const Route = createFileRoute("/cursos/")({
   head: () => ({
@@ -53,6 +54,14 @@ function CursosPage() {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<string | null>(null);
   const [level, setLevel] = useState<string | null>(null);
+
+  const temaEscolhido = data?.categories.find((c) => c.id === category)?.name;
+  // Seção 9: ordem do tema pela nota de exibição, com estreias e rodízio; cada card traz o motivo.
+  const { data: destaque } = useQuery({
+    queryKey: ["list-theme", temaEscolhido],
+    enabled: Boolean(temaEscolhido),
+    queryFn: () => rpcRows("list_theme", { _theme: temaEscolhido!, _limit: 12 }),
+  });
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -114,6 +123,28 @@ function CursosPage() {
             ))}
           </div>
         </div>
+
+        {temaEscolhido && destaque && destaque.length > 0 && (
+          <section className="mt-10" aria-label={`Módulos em destaque em ${temaEscolhido}`}>
+            <h2 className="font-display text-xl font-bold text-foreground">
+              Módulos em destaque em {temaEscolhido}
+            </h2>
+            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+              {destaque.map((m) => (
+                <li key={`${m.section}-${m.module_id}`}>
+                  <Link
+                    to="/cursos/$slug"
+                    params={{ slug: m.slug }}
+                    className="flex flex-col rounded-xl border border-border bg-card p-4 hover:shadow-lift"
+                  >
+                    <span className="text-sm font-semibold text-foreground">{m.title}</span>
+                    <span className="mt-1 text-xs text-muted-foreground">{m.reason}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {isLoading ? (
           <p className="mt-12 text-muted-foreground">Carregando cursos…</p>

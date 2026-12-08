@@ -39,3 +39,13 @@
 - Cadastro de estudante é sempre **por campus** (`cat_ies_campus`), nunca por instituição: é a unidade em que a pessoa estuda e a única em que o relatório agregado responde algo. Campus e escola têm busca própria (`search_campus`, `search_schools`), fora da busca unificada, porque não têm perfil de competência.
 - Módulo tem formato livre: qualquer número de vídeos, com a duração real de cada arquivo. `guard_course_publication` exige vídeo com duração, etiqueta em todo vídeo, uma principal por vídeo, jogo e prova. A carga do certificado sai da soma dos minutos, nunca de número declarado.
 - A regra aditiva vale para histórico (matrícula, certificado, trecho assistido, ciclo de vida). Declaração de autoria é outra coisa: `save_course_content` remove a etiqueta que o próprio autor tirou do vídeo, porque trocar etiqueta errada pela certa é o uso normal da tela.
+
+## Especificação algorítmica (migrações 0032–0034)
+
+- Parâmetros da seção 15 vivem em tabelas (`cat_engine_settings`, `fund_params`, `ranking_params`) e são congelados no fechamento (`monthly_funds.params`) e na ordenação do dia (`module_rankings.params`). Nunca escreva valor de parâmetro no código.
+- A duração do vídeo é `lessons.duration_seconds`, lida do arquivo; `duration_min` é derivado (arredondado para cima) e só existe para telas antigas.
+- Minuto do fundo é puro. O acréscimo de 30% é só da carga do certificado (`module_workload_hours`).
+- A prova final só abre com 80% do módulo assistido (`module_progress`); o player envia trechos por `record_watch_segment`, nunca segundos soltos.
+- Fundo: V (minutos) + Pi (igual) + B (cotas) por criador, em `fund_statement`; `calculate_author_fund` apenas reparte por curso. O fechamento roda duas vezes, confere as invariantes e só então grava. Alerta retém o repasse até `release_author_payment`.
+- Em Postgres, `LEAST(1, NULL)` devolve 1. Taxa com denominador nulo é 0, nunca 1.
+- Derivação do módulo remove por código, não por relógio (`now()` é a hora da transação).

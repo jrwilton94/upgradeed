@@ -239,6 +239,13 @@
       "when": 1796345269309,
       "tag": "0033_spec_apuracao_financeira",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796345270309,
+      "tag": "0034_spec_ranking_catalogo",
+      "breakpoints": true
     }
   ]
 }

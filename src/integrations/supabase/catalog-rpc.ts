@@ -35,6 +35,16 @@ export type Placar = {
   propensity: number | null;
   verified_count: number;
 };
+export type ItemListagem = {
+  section: "estreia" | "lista";
+  ordem: number;
+  module_id: string;
+  course_id: string;
+  slug: string;
+  title: string;
+  state: "estreia" | "rodizio" | "classificado";
+  reason: string;
+};
 export type Campus = {
   code: string;
   name: string;
@@ -70,6 +80,7 @@ type Tabelas = {
   search_schools: { args: { _term: string; _state?: string | null; _limit?: number }; row: Escola };
   ies_competency_report: { args: { _campus: string }; row: LinhaRelatorioIes };
   catalog_coverage: { args: Record<string, never>; row: LinhaCobertura };
+  list_theme: { args: { _theme: string; _limit?: number }; row: ItemListagem };
 };
 
 type Escalares = {
@@ -78,6 +89,9 @@ type Escalares = {
     out: { ok: boolean; catalog_area: string | null };
   };
   record_watch_segment: { args: { _lesson: string; _from: number; _to: number }; out: number };
+  record_module_access: { args: { _module: string }; out: boolean };
+  submit_module_rating: { args: { _module: string; _answers: number[] }; out: null };
+  module_rating_questions: { args: Record<string, never>; out: string[] };
   release_author_payment: { args: { _id: string; _note: string }; out: null };
   module_exam_status: {
     args: { _module: string };

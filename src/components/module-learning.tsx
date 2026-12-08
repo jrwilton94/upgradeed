@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -29,6 +29,11 @@ export function ModuleLearning({
     },
   });
   const isLearner = ["estudante", "geral", "colaborador"].includes(role ?? "");
+  const [rating, setRating] = useState(false);
+  // 9.1: o acesso ao módulo 30 dias ou mais depois da conclusão conta como revisita; o banco decide.
+  useEffect(() => {
+    if (isLearner) void rpcValue("record_module_access", { _module: module.id }).catch(() => {});
+  }, [isLearner, module.id]);
   // 2.2: a prova só abre depois de PCT_LIBERA_PROVA do módulo assistido; o banco decide e recusa.
   const { data: exam } = useQuery({
     queryKey: ["module-exam-status", module.id, role],
@@ -54,6 +59,7 @@ export function ModuleLearning({
       toast[result.passed ? "success" : "error"](
         `Nota: ${Math.round(result.score)}%. ${result.passed ? (result.course_certificate ? "Certificados do módulo e do curso emitidos." : result.certificate ? "Certificado do módulo emitido." : "Módulo aprovado.") : "Revise o conteúdo e tente novamente."}`,
       );
+      if (result.passed && result.certificate) setRating(true);
       await qc.invalidateQueries();
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Não foi possível avaliar as respostas.");
@@ -106,6 +112,7 @@ export function ModuleLearning({
           ))}
         </div>
       )}
+      {rating && <ModuleRating moduleId={module.id} onDone={() => setRating(false)} />}
       <h3 className="mt-6 mb-4 font-semibold">Avaliação do módulo</h3>
       {!assessment ? (
         <p className="text-sm text-muted-foreground">
@@ -209,5 +216,63 @@ function LessonVideo({
       onPause={() => void flush()}
       onEnded={() => void flush()}
     />
+  );
+}
+
+/** As três perguntas feitas na emissão do certificado do módulo; alimentam a nota de exibição. */
+function ModuleRating({ moduleId, onDone }: { moduleId: string; onDone: () => void }) {
+  const { data: perguntas } = useQuery({
+    queryKey: ["module-rating-questions"],
+    queryFn: () => rpcValue("module_rating_questions", {}),
+  });
+  const [notas, setNotas] = useState<number[]>([0, 0, 0]);
+  const [busy, setBusy] = useState(false);
+  async function enviar() {
+    setBusy(true);
+    try {
+      await rpcValue("submit_module_rating", { _module: moduleId, _answers: notas });
+      toast.success("Obrigado pela avaliação.");
+      onDone();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Não foi possível enviar a avaliação.");
+    } finally {
+      setBusy(false);
+    }
+  }
+  if (!perguntas) return null;
+  return (
+    <div className="my-6 space-y-4 rounded-md border border-border p-4">
+      <h3 className="font-semibold">Como foi este módulo?</h3>
+      {perguntas.map((q, i) => (
+        <fieldset key={q} className="space-y-2">
+          <legend className="text-sm font-medium">{q}</legend>
+          <div className="flex gap-2">
+            {[1, 2, 3, 4, 5].map((n) => (
+              <label
+                key={n}
+                className="flex size-9 cursor-pointer items-center justify-center rounded-md border border-border text-sm has-[:checked]:bg-primary has-[:checked]:text-primary-foreground"
+              >
+                <input
+                  type="radio"
+                  className="sr-only"
+                  name={`rating-${moduleId}-${i}`}
+                  checked={notas[i] === n}
+                  onChange={() => setNotas((v) => v.map((x, k) => (k === i ? n : x)))}
+                />
+                {n}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+      ))}
+      <div className="flex gap-3">
+        <Button onClick={enviar} disabled={busy || notas.some((n) => n === 0)}>
+          Enviar avaliação
+        </Button>
+        <Button variant="ghost" onClick={onDone}>
+          Agora não
+        </Button>
+      </div>
+    </div>
   );
 }
