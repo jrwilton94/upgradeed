@@ -5,9 +5,11 @@ import {
   BookOpen,
   Briefcase,
   BadgeDollarSign,
+  Brain,
   LayoutDashboard,
   LibraryBig,
   LogOut,
+  Route as RouteIcon,
   Settings2,
   type LucideIcon,
 } from "lucide-react";
@@ -27,7 +29,11 @@ type NavItem = { to: LinkProps["to"]; label: string; icon: LucideIcon };
 
 function navForRole(role?: ProfileRole | null): NavItem[] {
   const base: NavItem[] = [{ to: "/painel", label: "Painel", icon: LayoutDashboard }];
+  // Competências e trilha vêm antes dos cursos: o que o aluno persegue é a
+  // competência; o curso é o meio.
   const learning: NavItem[] = [
+    { to: "/competencias", label: "Minhas competências", icon: Brain },
+    { to: "/trilha", label: "Minha trilha", icon: RouteIcon },
     { to: "/meus-cursos", label: "Meus cursos", icon: BookOpen },
     { to: "/certificados", label: "Certificados", icon: Award },
     { to: "/cursos", label: "Catálogo", icon: LibraryBig },

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Plus, Send, Pause, BookOpen, Check } from "lucide-react";
+import { Plus, Send, Pause, BookOpen, Check, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
 import { WorkspaceHeader, WorkspaceSection } from "@/components/dashboard-workspace";
@@ -14,26 +14,43 @@ import { useProfile } from "@/hooks/use-profile";
 import { useOrganization } from "@/hooks/use-organization";
 import { useIsAdmin } from "@/hooks/use-plans";
 import { hasPermission } from "@/lib/organization";
+import { EtiquetaAula, type EtiquetaDeclarada } from "@/components/etiqueta-aula";
+import { useAreasCatalogo } from "@/hooks/use-catalogo";
+
+type LessonDraft = {
+  title: string;
+  duration_min: number;
+  position: number;
+  video_path: string;
+  transcript: string;
+  competencies: EtiquetaDeclarada[];
+};
 type ModuleDraft = {
   title: string;
   hours: number;
   game: { question: string; answer: string }[];
   questions: { question: string; options: string[]; answer: number }[];
   minimum_score: number;
-  lessons: { title: string; duration_min: number; position: number; video_path: string }[];
+  lessons: LessonDraft[];
 };
+const blankLesson = (position: number): LessonDraft => ({
+  title: "",
+  duration_min: 15,
+  position,
+  video_path: "",
+  transcript: "",
+  competencies: [],
+});
+// Formato livre: o módulo não tem número fixo de aulas nem duração fixa de
+// vídeo. O que é obrigatório é o vídeo com duração real, a etiqueta de
+// competência, o jogo de fixação e a prova.
 const blankModule = (): ModuleDraft => ({
   title: "",
   hours: 1,
   game: [{ question: "", answer: "" }],
   questions: [{ question: "", options: ["", ""], answer: 0 }],
   minimum_score: 70,
-  lessons: Array.from({ length: 4 }, (_, i) => ({
-    title: "",
-    duration_min: 15,
-    position: i + 1,
-    video_path: "",
-  })),
+  lessons: [blankLesson(1)],
 });
 export const Route = createFileRoute("/_authenticated/conteudo")({
   head: () => ({
@@ -60,7 +77,9 @@ function ContentPage() {
   const [description, setDescription] = useState("");
   const [modules, setModules] = useState<ModuleDraft[]>([blankModule()]);
   const [scope, setScope] = useState("");
+  const [area, setArea] = useState("");
   const [busy, setBusy] = useState(false);
+  const areas = useAreasCatalogo();
   const allowed = profile?.role === "professor" || hasPermission(org.data, "conteudo");
   const reviewer = admin && ["estudante", "geral"].includes(profile?.role ?? "");
   const { data } = useQuery({
@@ -90,15 +109,27 @@ function ContentPage() {
     },
   });
   async function save() {
+    const semEtiqueta = modules.some((m) =>
+      m.lessons.some((l) => !l.competencies.some((c) => c.is_principal)),
+    );
+    if (semEtiqueta)
+      return toast.error("Cada vídeo precisa de ao menos uma competência, com uma principal.");
     setBusy(true);
     try {
       const { error } = await supabase.rpc("save_course_content", {
         _course: null as unknown as string,
-        _payload: { title, description, scope_id: scope || null, modules },
+        _payload: {
+          title,
+          description,
+          scope_id: scope || null,
+          catalog_area: area || null,
+          modules,
+        } as never,
       });
       if (error) throw error;
       setTitle("");
       setDescription("");
+      setArea("");
       setModules([blankModule()]);
       await qc.invalidateQueries();
       toast.success("Rascunho salvo.");
@@ -207,6 +238,26 @@ function ContentPage() {
                     maxLength={3000}
                   />
                 </div>
+                <div>
+                  <Label htmlFor="course-area">Área do catálogo</Label>
+                  <select
+                    id="course-area"
+                    className="h-10 w-full rounded-md border border-input bg-background px-3"
+                    value={area}
+                    onChange={(e) => setArea(e.target.value)}
+                  >
+                    <option value="">Sem área definida</option>
+                    {areas.data?.map((a) => (
+                      <option key={a.catalog_area} value={a.catalog_area}>
+                        {a.catalog_area} ({a.competencies})
+                      </option>
+                    ))}
+                  </select>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    A área estreita a sugestão de 452 competências para as dezenas que fazem sentido
+                    no seu assunto. Sem ela, "CPC" fica entre o contábil e o processual.
+                  </p>
+                </div>
                 {org.type === "ies" && (
                   <div>
                     <Label htmlFor="content-scope">Curso ou campus</Label>
@@ -235,71 +286,120 @@ function ContentPage() {
                       onChange={(e) => update(i, { title: e.target.value })}
                       required
                     />
-                    <div className="flex flex-wrap gap-2">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() =>
-                          update(i, {
-                            lessons: Array.from({ length: 4 }, (_, n) => ({
-                              title: m.lessons[n]?.title ?? "",
-                              duration_min: 15,
-                              position: n + 1,
-                              video_path: m.lessons[n]?.video_path ?? "",
-                            })),
-                          })
-                        }
-                      >
-                        4 aulas × 15 min
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        onClick={() =>
-                          update(i, {
-                            lessons: Array.from({ length: 6 }, (_, n) => ({
-                              title: m.lessons[n]?.title ?? "",
-                              duration_min: 10,
-                              position: n + 1,
-                              video_path: m.lessons[n]?.video_path ?? "",
-                            })),
-                          })
-                        }
-                      >
-                        6 aulas × 10 min
-                      </Button>
-                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      O módulo tem formato livre: quantos vídeos você quiser, com a duração que cada
+                      assunto pedir. A carga do certificado sai da soma real dos minutos, nunca de
+                      um número declarado.
+                    </p>
                     {m.lessons.map((l, n) => (
-                      <div className="grid gap-3 sm:grid-cols-2" key={n}>
-                        <Input
-                          aria-label={`Módulo ${i + 1} aula ${n + 1} título`}
-                          placeholder={`Aula ${n + 1}`}
-                          value={l.title}
-                          required
+                      <div
+                        className="space-y-3 rounded-xl border border-border p-4"
+                        key={`${i}-${n}`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <h4 className="text-sm font-semibold">Vídeo {n + 1}</h4>
+                          {m.lessons.length > 1 && (
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              aria-label={`Remover vídeo ${n + 1}`}
+                              onClick={() =>
+                                update(i, {
+                                  lessons: m.lessons
+                                    .filter((_, k) => k !== n)
+                                    .map((v, k) => ({ ...v, position: k + 1 })),
+                                })
+                              }
+                            >
+                              <Trash2 className="size-4" />
+                            </Button>
+                          )}
+                        </div>
+                        <div className="grid gap-3 sm:grid-cols-2">
+                          <Input
+                            aria-label={`Módulo ${i + 1} aula ${n + 1} título`}
+                            placeholder={`Aula ${n + 1}`}
+                            value={l.title}
+                            required
+                            onChange={(e) =>
+                              update(i, {
+                                lessons: m.lessons.map((v, k) =>
+                                  k === n ? { ...v, title: e.target.value } : v,
+                                ),
+                              })
+                            }
+                          />
+                          <Input
+                            aria-label={`Módulo ${i + 1} aula ${n + 1} vídeo`}
+                            type="url"
+                            placeholder="Endereço HTTPS do vídeo"
+                            value={l.video_path}
+                            required
+                            onChange={(e) =>
+                              update(i, {
+                                lessons: m.lessons.map((v, k) =>
+                                  k === n ? { ...v, video_path: e.target.value } : v,
+                                ),
+                              })
+                            }
+                          />
+                          <Input
+                            aria-label={`Módulo ${i + 1} aula ${n + 1} duração`}
+                            type="number"
+                            min={1}
+                            max={240}
+                            value={l.duration_min}
+                            onChange={(e) =>
+                              update(i, {
+                                lessons: m.lessons.map((v, k) =>
+                                  k === n ? { ...v, duration_min: Number(e.target.value) || 0 } : v,
+                                ),
+                              })
+                            }
+                          />
+                          <p className="self-center text-xs text-muted-foreground">
+                            Duração em minutos, conferida contra o arquivo na revisão.
+                          </p>
+                        </div>
+                        <Textarea
+                          aria-label={`Módulo ${i + 1} aula ${n + 1} transcrição`}
+                          placeholder="Transcrição ou roteiro do vídeo (opcional, melhora muito a sugestão de competência)"
+                          value={l.transcript}
+                          maxLength={20000}
                           onChange={(e) =>
                             update(i, {
                               lessons: m.lessons.map((v, k) =>
-                                k === n ? { ...v, title: e.target.value } : v,
+                                k === n ? { ...v, transcript: e.target.value } : v,
                               ),
                             })
                           }
                         />
-                        <Input
-                          aria-label={`Módulo ${i + 1} aula ${n + 1} vídeo`}
-                          type="url"
-                          placeholder="Endereço HTTPS do vídeo"
-                          value={l.video_path}
-                          required
-                          onChange={(e) =>
+                        <EtiquetaAula
+                          titulo={`${l.title} ${title} ${description}`}
+                          transcricao={l.transcript}
+                          area={area || null}
+                          etiquetas={l.competencies}
+                          onChange={(valor) =>
                             update(i, {
                               lessons: m.lessons.map((v, k) =>
-                                k === n ? { ...v, video_path: e.target.value } : v,
+                                k === n ? { ...v, competencies: valor } : v,
                               ),
                             })
                           }
                         />
                       </div>
                     ))}
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() =>
+                        update(i, { lessons: [...m.lessons, blankLesson(m.lessons.length + 1)] })
+                      }
+                    >
+                      <Plus className="size-4" />
+                      Adicionar vídeo
+                    </Button>
                     <h3 className="font-semibold">Jogo de fixação</h3>
                     <Input
                       aria-label={`Fixação ${i + 1} pergunta`}

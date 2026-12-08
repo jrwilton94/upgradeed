@@ -6,6 +6,8 @@ import { WorkspaceHeader, WorkspaceSection, MetricStrip } from "@/components/das
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { useOrganization } from "@/hooks/use-organization";
+import { useRelatorioIes } from "@/hooks/use-catalogo";
+import { percentualDireto } from "@/lib/catalogo";
 
 export const Route = createFileRoute("/_authenticated/ies/relatorios")({
   head: () => ({
@@ -81,6 +83,23 @@ function IesReportPage() {
     },
   });
 
+  // O relatório de competência é por campus, porque é por campus que o aluno
+  // se cadastra: uma média da universidade inteira não diria nada a ninguém.
+  const { data: campus } = useQuery({
+    queryKey: ["ies-campus", org.id],
+    enabled: Boolean(org.type === "ies" && org.id),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("institutions")
+        .select("campus_code")
+        .eq("id", org.id as string)
+        .maybeSingle();
+      if (error) throw error;
+      return (data as { campus_code: string | null } | null)?.campus_code ?? null;
+    },
+  });
+  const competencias = useRelatorioIes(campus);
+
   function exportCsv() {
     if (!data || data.insufficient) return;
     const lines: (string | number)[][] = [
@@ -101,6 +120,13 @@ function IesReportPage() {
     add("Empregabilidade — busca de emprego", data.employability.seeking_job);
     add("Empregabilidade — candidaturas", data.employability.accepted_candidacy);
     add("Competências", data.competencies);
+    (competencias.data ?? []).forEach((c) =>
+      lines.push([
+        "Competências do catálogo (por campus)",
+        c.name,
+        percentualDireto(c.average_percent),
+      ]),
+    );
     add("Socioeconômico — trabalho", data.socioeconomic.working);
     add("Socioeconômico — escolaridade", data.socioeconomic.education_level, LEVELS);
     const blob = new Blob(["﻿" + lines.map((l) => l.map(csvCell).join(";")).join("\r\n")], {
@@ -168,6 +194,35 @@ function IesReportPage() {
             </WorkspaceSection>
             <WorkspaceSection title="Competências (mínimo de 5 estudantes)">
               <Rows rows={data.competencies} />
+            </WorkspaceSection>
+            <WorkspaceSection
+              title="Competências do catálogo, por campus"
+              count={competencias.data?.length ?? 0}
+            >
+              {!campus ? (
+                <p className="text-sm text-muted-foreground">
+                  Esta instituição ainda não está ligada a um campus do e-MEC. Sem o campus não há
+                  como separar os estudantes de uma unidade dos de outra, e a média sairia da
+                  universidade inteira.
+                </p>
+              ) : !competencias.data?.length ? (
+                <p className="text-sm text-muted-foreground">
+                  Nenhuma competência atingiu cinco estudantes neste campus. Grupos menores não são
+                  exibidos, nem aqui nem no CSV.
+                </p>
+              ) : (
+                competencias.data.map((c) => (
+                  <div
+                    key={c.competency_code}
+                    className="workspace-row flex justify-between gap-3 text-sm"
+                  >
+                    <span className="min-w-0 truncate">{c.name}</span>
+                    <span className="shrink-0 text-muted-foreground">
+                      {c.students} estudantes · média {percentualDireto(c.average_percent)}
+                    </span>
+                  </div>
+                ))
+              )}
             </WorkspaceSection>
             <WorkspaceSection title="Perfil socioeconômico">
               <Rows rows={data.socioeconomic.working} />

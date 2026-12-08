@@ -1,0 +1,115 @@
+// Fronteira única entre o catálogo e o cliente tipado.
+//
+// types.ts é gerado pelo Supabase CLI a partir do banco e ainda não conhece as
+// funções das migrações 0027–0031. Em vez de editar um arquivo gerado — que a
+// próxima geração sobrescreve — o cast acontece aqui, uma vez, com o contrato
+// escrito à mão. Quando os tipos forem regerados, este módulo continua válido:
+// só os casts internos ficam redundantes.
+
+import { supabase } from "./client";
+import type {
+  DestinoSugerido,
+  LinhaQuadro,
+  LinhaTrilha,
+  ResultadoBusca,
+  Sugestao,
+} from "@/lib/catalogo";
+
+export type AreaCatalogo = { catalog_area: string; competencies: number };
+export type LinhaRelatorioIes = {
+  competency_code: string;
+  name: string;
+  students: number;
+  average_percent: number;
+};
+export type LinhaCobertura = {
+  competency_code: string;
+  name: string;
+  catalog_area: string | null;
+  lessons: number;
+  modules: number;
+  destinations: number;
+};
+export type Placar = {
+  adherence: number | null;
+  propensity: number | null;
+  verified_count: number;
+};
+export type Campus = {
+  code: string;
+  name: string;
+  ies_code: string;
+  ies_name: string;
+  city: string | null;
+  state: string | null;
+};
+export type Escola = {
+  inep_code: string;
+  name: string;
+  city: string | null;
+  state: string | null;
+  dependency: string | null;
+};
+
+type Tabelas = {
+  catalog_search: {
+    args: { _term: string; _kind?: string | null; _limit?: number };
+    row: ResultadoBusca;
+  };
+  catalog_areas: { args: Record<string, never>; row: AreaCatalogo };
+  suggest_lesson_competencies: { args: { _lesson: string }; row: Sugestao };
+  suggest_competencies: {
+    args: { _text: string; _catalog_area?: string | null; _already?: string[] };
+    row: Sugestao;
+  };
+  my_competency_board: { args: Record<string, never>; row: LinhaQuadro };
+  my_destination_scores: { args: { _kind: string; _code: string }; row: Placar };
+  suggest_destinations: { args: { _kind?: string | null; _limit?: number }; row: DestinoSugerido };
+  open_track: { args: { _kind: string; _code: string }; row: LinhaTrilha };
+  search_campus: { args: { _term: string; _state?: string | null; _limit?: number }; row: Campus };
+  search_schools: { args: { _term: string; _state?: string | null; _limit?: number }; row: Escola };
+  ies_competency_report: { args: { _campus: string }; row: LinhaRelatorioIes };
+  catalog_coverage: { args: Record<string, never>; row: LinhaCobertura };
+};
+
+type Escalares = {
+  save_registration: {
+    args: { _payload: unknown };
+    out: { ok: boolean; catalog_area: string | null };
+  };
+  record_watch_segment: { args: { _lesson: string; _from: number; _to: number }; out: number };
+  derive_module_competencies: { args: { _module: string }; out: number };
+  seed_job_competencies: { args: { _job: string }; out: number };
+  create_catalog_matches: { args: { _job: string }; out: number };
+  author_course_content: { args: { _course: string }; out: unknown };
+  save_course_content: { args: { _course: string | null; _payload: unknown }; out: string };
+};
+
+type Bruto = (
+  name: string,
+  args: unknown,
+) => Promise<{ data: unknown; error: { message: string } | null }>;
+
+function bruto(): Bruto {
+  return supabase.rpc.bind(supabase) as unknown as Bruto;
+}
+
+/** Função que devolve linhas. Erro do banco vira exceção com a mensagem original. */
+export async function rpcRows<K extends keyof Tabelas>(
+  name: K,
+  args: Tabelas[K]["args"] = {} as Tabelas[K]["args"],
+): Promise<Tabelas[K]["row"][]> {
+  const { data, error } = await bruto()(name, args);
+  if (error) throw new Error(error.message);
+  return (data ?? []) as Tabelas[K]["row"][];
+}
+
+/** Função que devolve um valor só (jsonb, inteiro, uuid). */
+export async function rpcValue<K extends keyof Escalares>(
+  name: K,
+  args: Escalares[K]["args"],
+): Promise<Escalares[K]["out"]> {
+  const { data, error } = await bruto()(name, args);
+  if (error) throw new Error(error.message);
+  return data as Escalares[K]["out"];
+}

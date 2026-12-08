@@ -11,6 +11,8 @@ import { useProfile } from "@/hooks/use-profile";
 import { useOrganization } from "@/hooks/use-organization";
 import { hasPermission } from "@/lib/organization";
 import { useQuery } from "@tanstack/react-query";
+import { BuscaCatalogo } from "@/components/busca-catalogo";
+import { rpcValue } from "@/integrations/supabase/catalog-rpc";
 
 export const Route = createFileRoute("/_authenticated/vagas/nova")({
   head: () => ({
@@ -32,6 +34,7 @@ function NewJobPage() {
   const org = useOrganization();
   const [jobType, setJobType] = useState("externa");
   const [scope, setScope] = useState("");
+  const [ocupacao, setOcupacao] = useState<{ code: string; name: string } | null>(null);
   const { data: scopes } = useQuery({
     queryKey: ["job-scopes", org.id],
     enabled: Boolean(org.id),
@@ -91,12 +94,24 @@ function NewJobPage() {
         salary_range: form.salary_range.trim() || null,
         job_type: jobType,
         scope_id: scope || null,
-      })
+        occupation_code: ocupacao?.code ?? null,
+      } as never)
       .select("id")
       .single();
     setLoading(false);
     if (error) return toast.error(error.message);
     if (created) {
+      // Com ocupação declarada, as dez competências dela entram como ponto de
+      // partida e o matching passa a correr sobre competência verificada, não
+      // sobre texto livre de habilidade.
+      if (ocupacao?.code) {
+        try {
+          await rpcValue("seed_job_competencies", { _job: created.id });
+          await rpcValue("create_catalog_matches", { _job: created.id });
+        } catch {
+          toast.error("Vaga salva, mas não foi possível semear as competências da ocupação.");
+        }
+      }
       const generated = await supabase.rpc("generate_job_matches", { _job: created.id });
       if (generated.error) toast.error("Vaga salva, mas não foi possível gerar sugestões.");
     }
@@ -157,6 +172,16 @@ function NewJobPage() {
                   </option>
                 ))}
               </select>
+            </div>
+            <div className="sm:col-span-2">
+              <BuscaCatalogo
+                label="Ocupação do catálogo"
+                tipo="ocupacao"
+                valor={ocupacao}
+                onChange={setOcupacao}
+                placeholder="Ex.: analista de dados, soldador, enfermeiro"
+                ajuda="Com a ocupação declarada, as dez competências dela entram na vaga com peso 3, 2 e 1, e o matching passa a correr sobre competência verificada em vez de texto livre."
+              />
             </div>
             {field("title", "Título", "Analista de Dados Jr.")}
             {field("area", "Área", "Tecnologia")}

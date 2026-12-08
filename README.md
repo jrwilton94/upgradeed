@@ -1,6 +1,92 @@
 # Upgrade Educação
 
-Projeto
+Hub de Skills Intelligence. Esta versão liga a plataforma ao catálogo oficial
+brasileiro: 643 cursos (CINE Brasil e CNCT), 3.340 ocupações (CBO, ISCO e ESCO),
+452 competências, 3.141 instituições com 3.216 campi e as escolas do Censo.
+
+## A espinha dorsal
+
+Tudo se liga por competência, e a competência tem sempre a mesma régua:
+
+```
+          vídeo ──declara──> 1 a 5 competências (uma principal)
+            │                         │
+            │                   deriva por minuto
+            ▼                         ▼
+         módulo ────────────> competências do módulo (teto 2n, máx. 8)
+            │
+       assistir + prova
+            ▼
+   percentual = 0,4 × cobertura + 0,6 × desempenho   (social: 0,6 e 0,4)
+            │
+            ▼
+      perfil do usuário ──comparado──> destino (curso ou ocupação)
+                                          │
+                                 10 competências, pesos 3/2/1, soma 21
+                                          │
+                        aderência = pesos obtidos ÷ 21
+                        propensão = pesos obtidos ÷ (3 × competências do usuário)
+```
+
+O 21 é o ponto: por ser o mesmo denominador para curso e para ocupação, a
+aderência de alguém a "Ciência da computação" e a "Cientista de dados" viram
+números comparáveis entre si.
+
+### O que vale saber antes de mexer
+
+- **A etiqueta é do vídeo, nunca do módulo.** O creator escolhe de uma a cinco
+  competências por vídeo, com uma principal. O módulo é derivado no banco, por
+  fração de minutos. Foi isso que tornou o percentual mensurável: etiqueta de
+  módulo não teria denominador.
+- **Nada é calculado no navegador.** Percentual, nível, aderência, propensão e
+  matching saem de funções SQL. O front lê e exibe.
+- **Abaixo de três competências verificadas não há sugestão de destino.** Com
+  uma só, qualquer destino daria número alto — e número alto sem lastro é pior
+  que número nenhum.
+- **O cadastro é sempre por campus.** É onde a pessoa estuda, e é a única
+  unidade em que o relatório agregado responde alguma coisa.
+- **Módulo tem formato livre.** Quantos vídeos o assunto pedir, com a duração
+  real de cada arquivo. A carga do certificado sai da soma dos minutos.
+
+## Carregar o catálogo
+
+```sh
+npm i
+node scripts/seed-catalog.mjs --dry      # confere as contagens sem escrever
+SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… node scripts/seed-catalog.mjs
+```
+
+O seed lê `supabase/seed/*.csv.gz` (16 arquivos, 4,5 MB), carrega em lotes de
+1.000, monta o dicionário de evidência e a busca unificada, e por fim chama
+`regenerate_destination_competencies`. É idempotente: rodar de novo não duplica.
+
+## Testar as regras
+
+```sh
+cd tests/db && npm test     # 63 testes em PGlite, com o catálogo real carregado
+npm run build               # build do app
+npx tsc --noEmit            # tipos
+```
+
+Os testes do catálogo provam, entre outras coisas, que todo destino soma 21,
+que a busca ignora acento e não duplica código, que "só" não vira "Sistemas
+operacionais", que a derivação do módulo não cresce quando um vídeo é dividido
+em dois, e que o dicionário de evidência está revogado de `authenticated`.
+
+## Telas novas
+
+| Rota | O que faz |
+|---|---|
+| `/cadastro` | Cadastro guiado: campus ou escola, curso, ocupação atual e pretendida — tudo por código do catálogo |
+| `/competencias` | Quadro do aluno: nível, percentual, estado e destinos sugeridos |
+| `/trilha` | As dez competências do destino, por peso, com os módulos que as desenvolvem |
+| `/conteudo` | Estúdio do creator: formato livre, transcrição e etiquetagem por vídeo com sugestão |
+| `/ies/relatorios` | Acrescenta a média de competência por campus, suprimindo grupos abaixo de 5 |
+| `/vagas/nova` | A vaga declara a ocupação e herda as dez competências com peso |
+
+---
+
+## Briefing original
 
 Desenvolva um MVP completo chamado Upgrade Educação.
 

@@ -86,10 +86,36 @@ export async function member(db, org, type, role, permissions, scopeIds = []) {
 }
 
 /** Curso publicado e válido (módulos de 1h: 4 aulas de 15 min; jogo e avaliação). */
+
+/** A regra de publicação exige competência declarada em cada vídeo, com uma
+ *  principal. Garante um código de catálogo utilizável mesmo sem o seed. */
+async function competenciaPadrao(db, preferida) {
+  if (preferida) {
+    const r = await db.query("SELECT code FROM cat_competencies WHERE code=$1", [preferida]);
+    if (r.rows.length) return preferida;
+  }
+  const existente = await db.query("SELECT code FROM cat_competencies ORDER BY code LIMIT 1");
+  if (existente.rows.length) return existente.rows[0].code;
+  await db.query(
+    `INSERT INTO cat_competencies(code,name,kind,catalog_area,description)
+     VALUES('TST-001','Competência de teste','Técnica','Computação e Tecnologia','')
+     ON CONFLICT DO NOTHING`,
+  );
+  return "TST-001";
+}
+
 export async function course(
   db,
-  { instructor = null, institutionId = null, modules = 2, skills = [], title } = {},
+  {
+    instructor = null,
+    institutionId = null,
+    modules = 2,
+    skills = [],
+    title,
+    competency = null,
+  } = {},
 ) {
+  const comp = await competenciaPadrao(db, competency);
   const cid = (
     await db.query(
       "INSERT INTO courses(title,slug,instructor_id,institution_id,hours) VALUES($1,$2,$3,$4,$5) RETURNING id",
@@ -118,6 +144,13 @@ export async function course(
       `INSERT INTO module_assessments(module_id,questions,minimum_score) VALUES($1,'[{"question":"1+1?","options":["1","2"],"answer":1},{"question":"2+2?","options":["4","5"],"answer":0}]'::jsonb,70)`,
       [m],
     );
+    for (const lid of lessons)
+      await db.query(
+        `INSERT INTO lesson_competencies(lesson_id,competency_code,level,is_principal)
+         VALUES($1,$2,'Introdutório',true) ON CONFLICT DO NOTHING`,
+        [lid, comp],
+      );
+    await db.query("SELECT derive_module_competencies($1)", [m]);
     mods.push({ id: m, lessons });
   }
   for (const name of skills) {

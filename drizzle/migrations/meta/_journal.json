@@ -190,6 +190,41 @@
       "when": 1796345262309,
       "tag": "0026_apply_pending_remessa",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796345263309,
+      "tag": "0027_skills_intelligence_catalog",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1796345264309,
+      "tag": "0028_competency_engine",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1796345265309,
+      "tag": "0029_catalog_registration_and_matching",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1796345266309,
+      "tag": "0030_free_format_modules",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1796345267309,
+      "tag": "0031_authoring_declares_competency",
+      "breakpoints": true
     }
   ]
 }

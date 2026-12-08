@@ -25,3 +25,17 @@
 - Student lifecycle (grace period, warnings, move to General profile and back) lives in `run_student_lifecycle`; history is copied, never deleted. Migrations must stay additive: no DELETE, DROP TABLE or DROP COLUMN.
 - Aggregate reports for institutions suppress groups below 5 people, including in CSV; individual rows never reach the browser.
 - DB rule tests run with `cd tests/db && npm test` (PGlite, Supabase stubs); they are evidence for database rules, not for screens or mobile layout.
+
+## Catálogo Skills Intelligence (migrações 0027–0031)
+
+- O catálogo (`cat_*`) é dado de referência versionado, carregado por `scripts/seed-catalog.mjs` a partir de `supabase/seed/*.csv.gz`. Nenhuma tela escreve nele.
+- Competência, curso e ocupação só entram no perfil por código do catálogo. Não existe campo de texto livre apontando para curso ou ocupação: `save_registration` recusa código que não exista, e o que não está no catálogo não tem perfil de competência — logo não tem trilha nem matching.
+- Todo destino (curso ou ocupação) tem exatamente dez competências com peso 3, 2 ou 1, somando 21. O 21 é constante de propósito: é o denominador que torna comparável a aderência a um curso e a uma profissão. Qualquer perfil novo precisa fechar 21.
+- A etiqueta de competência é declarada **no vídeo**, de uma a cinco, com exatamente uma principal. A do módulo ninguém escolhe: `derive_module_competencies` a deriva da fração de minutos de cada competência no módulo, com teto de `min(2 × nº de vídeos, 8)`. Repetição vira peso, não linha duplicada.
+- Percentual, nível, aderência e propensão são calculados só no banco (`competency_percent`, `my_competency_board`, `my_destination_scores`, `open_track`). O navegador lê e exibe; um cálculo repetido no front seria uma segunda regra livre para divergir da primeira.
+- Abaixo de três competências verificadas o banco devolve propensão nula e não sugere destino. Número alto sem lastro é pior que número nenhum.
+- O dicionário de evidência (`cat_competency_terms`) e as equivalências CBO/ISCO/ESCO (`cat_occupation_equivalences`) são revogados de `anon` e `authenticated`: expor o dicionário entregaria o gabarito de como ser bem etiquetado.
+- A sugestão de competência roda com a área do curso como prior (`suggest_competencies(_text, _catalog_area, _already)`). Sem a área ela acerta muito menos — é o que separa "CPC" contábil de "CPC" processual. Ela prefere não sugerir a sugerir errado: exige dois termos distintos, ou um termo com score ≥ 20.
+- Cadastro de estudante é sempre **por campus** (`cat_ies_campus`), nunca por instituição: é a unidade em que a pessoa estuda e a única em que o relatório agregado responde algo. Campus e escola têm busca própria (`search_campus`, `search_schools`), fora da busca unificada, porque não têm perfil de competência.
+- Módulo tem formato livre: qualquer número de vídeos, com a duração real de cada arquivo. `guard_course_publication` exige vídeo com duração, etiqueta em todo vídeo, uma principal por vídeo, jogo e prova. A carga do certificado sai da soma dos minutos, nunca de número declarado.
+- A regra aditiva vale para histórico (matrícula, certificado, trecho assistido, ciclo de vida). Declaração de autoria é outra coisa: `save_course_content` remove a etiqueta que o próprio autor tirou do vídeo, porque trocar etiqueta errada pela certa é o uso normal da tela.

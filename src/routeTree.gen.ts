@@ -22,13 +22,16 @@ import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as TermosRouteImport } from './routes/termos'
 import { Route as TrabalheConoscoRouteImport } from './routes/trabalhe-conosco'
+import { Route as AuthenticatedCadastroRouteImport } from './routes/_authenticated/cadastro'
 import { Route as AuthenticatedCertificadosRouteImport } from './routes/_authenticated/certificados'
+import { Route as AuthenticatedCompetenciasRouteImport } from './routes/_authenticated/competencias'
 import { Route as AuthenticatedConteudoRouteImport } from './routes/_authenticated/conteudo'
 import { Route as AuthenticatedMeusCursosRouteImport } from './routes/_authenticated/meus-cursos'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
 import { Route as AuthenticatedPainelRouteImport } from './routes/_authenticated/painel'
 import { Route as AuthenticatedPreferenciasRouteImport } from './routes/_authenticated/preferencias'
 import { Route as AuthenticatedRecebimentosRouteImport } from './routes/_authenticated/recebimentos'
+import { Route as AuthenticatedTrilhaRouteImport } from './routes/_authenticated/trilha'
 import { Route as AuthenticatedVinculosRouteImport } from './routes/_authenticated/vinculos'
 import { Route as CursosIndexRouteImport } from './routes/cursos.index'
 import { Route as CursosSlugRouteImport } from './routes/cursos.$slug'
@@ -118,10 +121,21 @@ const TrabalheConoscoRoute = TrabalheConoscoRouteImport.update({
   path: '/trabalhe-conosco',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedCadastroRoute = AuthenticatedCadastroRouteImport.update({
+  id: '/cadastro',
+  path: '/cadastro',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedCertificadosRoute =
   AuthenticatedCertificadosRouteImport.update({
     id: '/certificados',
     path: '/certificados',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedCompetenciasRoute =
+  AuthenticatedCompetenciasRouteImport.update({
+    id: '/competencias',
+    path: '/competencias',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedConteudoRoute = AuthenticatedConteudoRouteImport.update({
@@ -156,6 +170,11 @@ const AuthenticatedRecebimentosRoute =
     path: '/recebimentos',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedTrilhaRoute = AuthenticatedTrilhaRouteImport.update({
+  id: '/trilha',
+  path: '/trilha',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedVinculosRoute = AuthenticatedVinculosRouteImport.update({
   id: '/vinculos',
   path: '/vinculos',
@@ -300,13 +319,16 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/termos': typeof TermosRoute
   '/trabalhe-conosco': typeof TrabalheConoscoRoute
+  '/cadastro': typeof AuthenticatedCadastroRoute
   '/certificados': typeof AuthenticatedCertificadosRoute
+  '/competencias': typeof AuthenticatedCompetenciasRoute
   '/conteudo': typeof AuthenticatedConteudoRoute
   '/meus-cursos': typeof AuthenticatedMeusCursosRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/painel': typeof AuthenticatedPainelRoute
   '/preferencias': typeof AuthenticatedPreferenciasRoute
   '/recebimentos': typeof AuthenticatedRecebimentosRoute
+  '/trilha': typeof AuthenticatedTrilhaRoute
   '/vinculos': typeof AuthenticatedVinculosRoute
   '/cursos/$slug': typeof CursosSlugRoute
   '/para/colaborador': typeof ParaColaboradorRoute
@@ -345,13 +367,16 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/termos': typeof TermosRoute
   '/trabalhe-conosco': typeof TrabalheConoscoRoute
+  '/cadastro': typeof AuthenticatedCadastroRoute
   '/certificados': typeof AuthenticatedCertificadosRoute
+  '/competencias': typeof AuthenticatedCompetenciasRoute
   '/conteudo': typeof AuthenticatedConteudoRoute
   '/meus-cursos': typeof AuthenticatedMeusCursosRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
   '/painel': typeof AuthenticatedPainelRoute
   '/preferencias': typeof AuthenticatedPreferenciasRoute
   '/recebimentos': typeof AuthenticatedRecebimentosRoute
+  '/trilha': typeof AuthenticatedTrilhaRoute
   '/vinculos': typeof AuthenticatedVinculosRoute
   '/cursos/$slug': typeof CursosSlugRoute
   '/para/colaborador': typeof ParaColaboradorRoute
@@ -392,13 +417,16 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/termos': typeof TermosRoute
   '/trabalhe-conosco': typeof TrabalheConoscoRoute
+  '/_authenticated/cadastro': typeof AuthenticatedCadastroRoute
   '/_authenticated/certificados': typeof AuthenticatedCertificadosRoute
+  '/_authenticated/competencias': typeof AuthenticatedCompetenciasRoute
   '/_authenticated/conteudo': typeof AuthenticatedConteudoRoute
   '/_authenticated/meus-cursos': typeof AuthenticatedMeusCursosRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
   '/_authenticated/painel': typeof AuthenticatedPainelRoute
   '/_authenticated/preferencias': typeof AuthenticatedPreferenciasRoute
   '/_authenticated/recebimentos': typeof AuthenticatedRecebimentosRoute
+  '/_authenticated/trilha': typeof AuthenticatedTrilhaRoute
   '/_authenticated/vinculos': typeof AuthenticatedVinculosRoute
   '/cursos/$slug': typeof CursosSlugRoute
   '/para/colaborador': typeof ParaColaboradorRoute
@@ -439,13 +467,16 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/termos'
     | '/trabalhe-conosco'
+    | '/cadastro'
     | '/certificados'
+    | '/competencias'
     | '/conteudo'
     | '/meus-cursos'
     | '/onboarding'
     | '/painel'
     | '/preferencias'
     | '/recebimentos'
+    | '/trilha'
     | '/vinculos'
     | '/cursos/$slug'
     | '/para/colaborador'
@@ -484,13 +515,16 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/termos'
     | '/trabalhe-conosco'
+    | '/cadastro'
     | '/certificados'
+    | '/competencias'
     | '/conteudo'
     | '/meus-cursos'
     | '/onboarding'
     | '/painel'
     | '/preferencias'
     | '/recebimentos'
+    | '/trilha'
     | '/vinculos'
     | '/cursos/$slug'
     | '/para/colaborador'
@@ -530,13 +564,16 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/termos'
     | '/trabalhe-conosco'
+    | '/_authenticated/cadastro'
     | '/_authenticated/certificados'
+    | '/_authenticated/competencias'
     | '/_authenticated/conteudo'
     | '/_authenticated/meus-cursos'
     | '/_authenticated/onboarding'
     | '/_authenticated/painel'
     | '/_authenticated/preferencias'
     | '/_authenticated/recebimentos'
+    | '/_authenticated/trilha'
     | '/_authenticated/vinculos'
     | '/cursos/$slug'
     | '/para/colaborador'
@@ -682,11 +719,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrabalheConoscoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/cadastro': {
+      id: '/_authenticated/cadastro'
+      path: '/cadastro'
+      fullPath: '/cadastro'
+      preLoaderRoute: typeof AuthenticatedCadastroRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/certificados': {
       id: '/_authenticated/certificados'
       path: '/certificados'
       fullPath: '/certificados'
       preLoaderRoute: typeof AuthenticatedCertificadosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/competencias': {
+      id: '/_authenticated/competencias'
+      path: '/competencias'
+      fullPath: '/competencias'
+      preLoaderRoute: typeof AuthenticatedCompetenciasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/conteudo': {
@@ -729,6 +780,13 @@ declare module '@tanstack/react-router' {
       path: '/recebimentos'
       fullPath: '/recebimentos'
       preLoaderRoute: typeof AuthenticatedRecebimentosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/trilha': {
+      id: '/_authenticated/trilha'
+      path: '/trilha'
+      fullPath: '/trilha'
+      preLoaderRoute: typeof AuthenticatedTrilhaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/vinculos': {
@@ -903,13 +961,16 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedCadastroRoute: typeof AuthenticatedCadastroRoute
   AuthenticatedCertificadosRoute: typeof AuthenticatedCertificadosRoute
+  AuthenticatedCompetenciasRoute: typeof AuthenticatedCompetenciasRoute
   AuthenticatedConteudoRoute: typeof AuthenticatedConteudoRoute
   AuthenticatedMeusCursosRoute: typeof AuthenticatedMeusCursosRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
   AuthenticatedPainelRoute: typeof AuthenticatedPainelRoute
   AuthenticatedPreferenciasRoute: typeof AuthenticatedPreferenciasRoute
   AuthenticatedRecebimentosRoute: typeof AuthenticatedRecebimentosRoute
+  AuthenticatedTrilhaRoute: typeof AuthenticatedTrilhaRoute
   AuthenticatedVinculosRoute: typeof AuthenticatedVinculosRoute
   AuthenticatedEmpresaEquipeRoute: typeof AuthenticatedEmpresaEquipeRoute
   AuthenticatedEmpresaFaturamentoRoute: typeof AuthenticatedEmpresaFaturamentoRoute
@@ -927,13 +988,16 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedCadastroRoute: AuthenticatedCadastroRoute,
   AuthenticatedCertificadosRoute: AuthenticatedCertificadosRoute,
+  AuthenticatedCompetenciasRoute: AuthenticatedCompetenciasRoute,
   AuthenticatedConteudoRoute: AuthenticatedConteudoRoute,
   AuthenticatedMeusCursosRoute: AuthenticatedMeusCursosRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
   AuthenticatedPainelRoute: AuthenticatedPainelRoute,
   AuthenticatedPreferenciasRoute: AuthenticatedPreferenciasRoute,
   AuthenticatedRecebimentosRoute: AuthenticatedRecebimentosRoute,
+  AuthenticatedTrilhaRoute: AuthenticatedTrilhaRoute,
   AuthenticatedVinculosRoute: AuthenticatedVinculosRoute,
   AuthenticatedEmpresaEquipeRoute: AuthenticatedEmpresaEquipeRoute,
   AuthenticatedEmpresaFaturamentoRoute: AuthenticatedEmpresaFaturamentoRoute,
