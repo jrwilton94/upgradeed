@@ -1,4 +1,5 @@
 # Upgrade Educação
+- [ ] Aplicar 0027–0034 sem editar os arquivos; ajustar a agenda do ranking às 03:00 de São Paulo em 0035 e verificar itens a–f da remessa algorítmica.
 - [x] Remessa de nove partes (blocos A–I) implementada na branch `ajustes-remessa-9-partes`, com 48 testes de banco; pendente de aplicação das migrações 0016–0024 e de verificação em telas/celular.
 - [x] Relatório único da remessa em `docs/relatorio-remessa.md` (Parte 9: 19 atendidos, itens 15 e 18 não marcados, item 21 não verificado).
 - [ ] Verificar em tela e no celular as telas novas; confirmar agenda diária do ciclo do Estudante (`pg_cron` ou rota com segredo); implementar extração do histórico acadêmico quando houver provedor de IA.

@@ -246,6 +246,13 @@
       "when": 1796345270309,
       "tag": "0034_spec_ranking_catalogo",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1796769573895,
+      "tag": "0035_ranking_daily_sao_paulo",
+      "breakpoints": true
     }
   ]
 }
